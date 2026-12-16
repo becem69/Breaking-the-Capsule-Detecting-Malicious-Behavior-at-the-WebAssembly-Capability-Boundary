@@ -43,25 +43,25 @@ Produce a short feasibility note that proves the WASM topic has:
 
 **Deliverable:** `notes/01-problem-and-literature.md`
 
-- [ ] Write the core research question in one sentence.
+- [x] Write the core research question in one sentence.
   - Example direction: *How can malicious intent encapsulated in a WASM module be detected by modeling its exposed capabilities and boundary crossings, beyond static byte signatures?*
-- [ ] Define scope (to keep it feasible):
+- [x] Define scope (to keep it feasible):
   - Target: one primary runtime first (browser WASM or WASI/Node.js WASM).
   - Focus: encapsulation boundary and capability surface (imports, exports, memory, host/WASI calls, data passed across the boundary).
   - Out of scope (for v1): full support for every runtime, kernel-level sandbox escapes, large-scale production deployment.
-- [ ] Define the threat model:
+- [x] Define the threat model:
   - Malicious behaviors of interest (e.g., cryptomining, payload staging, credential/token exfiltration, fingerprinting, C2 communication, filesystem abuse in WASI).
   - What counts as malicious vs benign-but-sensitive (e.g., legitimate crypto, compression, networking).
-- [ ] Explain WASM encapsulation as the defensive/offensive property:
+- [x] Explain WASM encapsulation as the defensive/offensive property:
   - What WASM hides: internal control flow, memory contents, compiled logic, obfuscated routines.
   - What WASM cannot fully hide: requested capabilities, imports/exports, host calls, resource usage patterns, memory interactions at the boundary.
-- [ ] Build a small literature map (10-20 papers/resources max for the first pass):
+- [x] Build a small literature map (10-20 papers/resources max for the first pass):
   - WASM security model and sandbox/capability model.
   - WASM malware in the wild (cryptojacking, evasive payloads, obfuscation).
   - Static/dynamic analysis for WASM (binary analysis, tainting, instrumentation).
   - WASI capability abuse and host-boundary security.
   - Gaps/limits of existing approaches (signatures brittle, dynamic-only misses paths, little ground truth, environment dependence, weak handling of obfuscation/encapsulation).
-- [ ] End with a gap statement: what existing work does not solve well, and why analyzing the encapsulation boundary is a useful angle.
+- [x] End with a gap statement: what existing work does not solve well, and why analyzing the encapsulation boundary is a useful angle.
 
 **Questions to answer:**
 - Which malicious behaviors remain visible at the WASM capability boundary even when internals are obfuscated?
