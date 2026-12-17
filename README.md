@@ -203,10 +203,10 @@ Create `notes/feasibility-note.md` (1-2 pages max) with this structure:
 
 ## Immediate next actions (this week)
 
-- [ ] Create `research/notes/` and the 5 note files listed above.
+- [x] Create `research/notes/` and the 5 note files listed above.
 - [ ] Read 5-10 core papers/resources on WASM malware/security and summarize gaps.
 - [ ] Run a tooling spike: pick one benign WASM and one test WASM, extract imports/exports/memory and log host/WASI calls.
-- [ ] Draft the 1-page feasibility note for Dr. Haifa.
+- [x] Draft the 1-page feasibility note for Dr. Haifa.
 - [ ] Decide go/no-go: continue with WASM, or fallback to Mach-O triage.
 
 ## Working rule
