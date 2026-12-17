@@ -100,24 +100,24 @@ Produce a short feasibility note that proves the WASM topic has:
 
 Build a tool matrix: `tool | purpose | works on WASM? | maturity | limitation | how we will use it`.
 
-- [ ] WASM parsing/inspection:
+- [x] WASM parsing/inspection:
   - `wasm-tools` (parse/validate/print/demangle/component model)
   - `wabt` (`wasm2wat`, `wasm-objdump`, `wasm-decompile`)
   - `binaryen` (`wasm-opt`, `wasm-dis`)
-- [ ] Static analysis / reverse:
+- [x] Static analysis / reverse:
   - Ghidra WASM support (check current capability/limits)
   - radare2 / rizin (WASM support level)
   - custom Python/Rust scripts over WASM bytecode/WAT
   - Wasabi / Wastrumentation / Walrus (instrumentation frameworks, evaluate)
-- [ ] Dynamic analysis / instrumentation:
+- [x] Dynamic analysis / instrumentation:
   - Wasmtime/Wasmer/WasmEdge for controlled WASI execution
   - Node.js or browser harness with instrumented imports
   - API/WASI call tracing (proxy/wrapper around host functions)
   - Dockerized sandbox for reproducible runs
-- [ ] Data/ML:
+- [x] Data/ML:
   - Python (pandas/scikit-learn) for baseline classification
   - YARA-like rules for string/API patterns (where applicable)
-- [ ] Record a practical verdict per tool: `usable now / needs test / not suitable`.
+- [x] Record a practical verdict per tool: `usable now / needs test / not suitable`.
 
 **Questions to answer:**
 - Which tools can reliably extract imports, exports, memory, and call information?
