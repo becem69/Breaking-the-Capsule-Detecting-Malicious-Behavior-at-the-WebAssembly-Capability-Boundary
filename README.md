@@ -128,19 +128,19 @@ Build a tool matrix: `tool | purpose | works on WASM? | maturity | limitation | 
 
 **Deliverable:** `notes/04-datasets.md`
 
-- [ ] Inventory accessible benign WASM samples:
+- [x] Inventory accessible benign WASM samples:
   - real-world WASM modules (open-source projects, libraries, games, codecs, compilers)
   - benign WASI modules and browser modules (with provenance)
-- [ ] Inventory malicious/suspicious WASM samples:
+- [x] Inventory malicious/suspicious WASM samples:
   - known cryptojacking WASM samples (public repos/research datasets where available)
   - security-vendor/blog-referenced samples (only from legitimate sources; respect terms)
   - synthetic/inert lab samples we generate ourselves (safe, labeled ground truth)
-- [ ] Define dataset policy (important for malware work):
+- [x] Define dataset policy (important for malware work):
   - no live C2, no real exfiltration, no uncontrolled execution
   - store hashes, provenance, licenses/terms, collection date
   - keep samples in isolated storage; prefer inert/synthetic when possible
-- [ ] Build an initial dataset table: `sample_id | source | type | label | runtime | behaviors | hash | notes`.
-- [ ] Decide minimum viable dataset size for v1 (small but clean is better than large/noisy).
+- [x] Build an initial dataset table: `sample_id | source | type | label | runtime | behaviors | hash | notes`.
+- [x] Decide minimum viable dataset size for v1 (small but clean is better than large/noisy).
 
 **Questions to answer:**
 - Are there enough labeled malicious WASM samples for evaluation?
