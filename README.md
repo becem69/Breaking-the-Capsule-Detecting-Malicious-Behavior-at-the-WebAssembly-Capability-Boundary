@@ -72,21 +72,21 @@ Produce a short feasibility note that proves the WASM topic has:
 
 **Deliverable:** `notes/02-methodology.md`
 
-- [ ] Choose an analysis strategy (prefer a hybrid, but start simple):
+- [x] Choose an analysis strategy (prefer a hybrid, but start simple):
   - **Static:** parse WASM, extract imports/exports/functions, call graph, strings/constants, memory init data, suspicious instruction patterns, imported host/WASI capabilities.
   - **Dynamic:** run in a sandboxed instrumented runtime to log host/WASI calls, arguments, memory reads/writes, network/file/crypto usage.
   - **Hybrid (recommended):** static analysis identifies requested capabilities and suspicious structure; dynamic tracing confirms actual boundary behavior.
-- [ ] Define the feature/model to detect "malicious behavior":
+- [x] Define the feature/model to detect "malicious behavior":
   - Capability-boundary features (API categories, call sequences, frequency, sensitive capability combinations, memory export usage).
   - Possible baselines: rule-based signatures, classical ML (Random Forest/SVM) on extracted features, simple graph/sequence model.
-- [ ] Design the pipeline:
+- [x] Design the pipeline:
   1. Collect WASM sample (binary + host wrapper if available).
   2. Normalize/validate module (`wasm-tools validate/print`).
   3. Static extraction (imports/exports/call graph/strings/memory sections/capabilities).
   4. Dynamic execution in sandboxed instrumented environment (record boundary crossings).
   5. Feature extraction / labeling.
   6. Detection + report (why flagged, which capabilities/interactions were abused).
-- [ ] Define what is realistic for v1:
+- [x] Define what is realistic for v1:
   - v1: curated dataset + static+dynamic feature extraction + baseline classifier/rules.
   - v2: richer taint tracking, obfuscation robustness, larger corpus, cross-runtime comparison.
 
