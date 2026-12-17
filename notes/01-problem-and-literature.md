@@ -171,7 +171,7 @@ WASM encapsulation makes internal malicious logic harder to inspect, but it does
 
 ## References (first-pass working list)
 
-[1] Harnes, M., and Morrison, D. "SoK: Analysis Techniques for WebAssembly." Future Internet, 2024. https://arxiv.org/abs/2401.05943
+[1] Harnes, H., and Morrison, D. "SoK: Analysis Techniques for WebAssembly." Future Internet, 2024. https://doi.org/10.3390/fi16030084
 
 [2] WebAssembly Community Group. "WebAssembly Specification." https://webassembly.github.io/spec/
 
@@ -191,11 +191,11 @@ WASM encapsulation makes internal malicious logic harder to inspect, but it does
 
 [10] Bian, W., et al. "MineThrottle: Defending against Wasm In-Browser Cryptojacking." WWW, 2020.
 
-[11] Kelton, C., et al. "Browser-Based Deep Behavioral Detection of Web Cryptomining with CoinSpy." NDSS Workshop, 2020.
+[11] Kelton, C., et al. "Browser-Based Deep Behavioral Detection of Web Cryptomining with CoinSpy." MADWeb 2020, co-located with NDSS. https://doi.org/10.14722/madweb.2020.23002
 
 [12] Sun, Y., et al. "WasmGuard: Enhancing Web Security through Robust Raw-Binary Detection of WebAssembly Malware." WWW, 2025. Dataset: https://github.com/Yuxia-Sun/WasmMal
 
-[13] Cao, T. H., et al. "When Does Wasm Malware Detection Fail? A Systematic Analysis of Their Robustness to Evasion." ASE, 2025. https://arxiv.org/abs/2509.12197
+[13] Kim, T., Oh, S., Lee, K., Wang, W., Kwon, Y., Hong, S., and Kim, H. "When Does Wasm Malware Detection Fail? A Systematic Analysis of Their Robustness to Evasion." ASE, 2025. https://conf.researchr.org/details/ase-2025/ase-2025-papers/241/When-Does-Wasm-Malware-Detection-Fail-A-Systematic-Analysis-of-Their-Robustness-to-Evasion
 
 [14] Xia, Y., et al. "Static Semantics Reconstruction for Enhancing JavaScript-WebAssembly Multilingual Malware Detection." ESORICS, 2023. https://arxiv.org/abs/2310.17304
 

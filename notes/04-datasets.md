@@ -34,7 +34,7 @@ The dataset will follow these principles:
 
 ### 3.1 WasmBench
 
-WasmBench is the primary benign source. It contains more than 8,000 real-world WebAssembly binaries collected from websites, GitHub, NPM, browser extensions, and other sources. The filtered release contains 8,461 unique binaries with metadata. The dataset is associated with the WWW 2021 empirical study of real-world WebAssembly binaries and is released under the MIT license [1][2].
+WasmBench is the primary benign source. It contains more than 8,000 real-world WebAssembly binaries collected from websites, GitHub, NPM, browser extensions, and other sources. The filtered release contains 8,461 unique binaries with metadata. The dataset is associated with the WWW 2021 empirical study of real-world WebAssembly binaries [1][2]. The repository's own crawling and analysis programs are MIT licensed, but the authors state that they do not assume ownership or copyright of the collected binaries and redistribute them only for research purposes. Per-sample terms must therefore be checked before use.
 
 Use in this research:
 
@@ -254,7 +254,7 @@ Hashes are marked as pending until samples are actually collected or built. No h
 
 | sample_id | source | type | label | runtime | behaviors | hash | notes |
 |---|---|---|---|---|---|---|---|
-| BEN-WB-001 | WasmBench filtered release | benign | benign | browser or unknown | diverse real-world uses | pending | select with metadata and MIT terms |
+| BEN-WB-001 | WasmBench filtered release | benign | benign | browser or unknown | diverse real-world uses | pending | select with metadata and check per-sample terms |
 | BEN-WB-020 | WasmBench filtered release | benign | benign | browser or unknown | diverse real-world uses | pending | sample range placeholder |
 | BEN-WM-001 | WasmMal benign split | benign | benign | browser or unknown | labeled benign by source study | pending | record VirusTotal labeling caveat |
 | BEN-CTRL-001 | local WAT build | benign control | benign | WASI | arithmetic and strings | pending | no host imports |
@@ -366,7 +366,7 @@ The dataset plan favors provenance, lineage control, and safety over raw size. P
 
 [4] Sun et al. "WasmGuard: Enhancing Web Security through Robust Raw-Binary Detection of WebAssembly Malware." WWW, 2025. https://doi.org/10.1145/3696410.3714696
 
-[5] "When Does Wasm Malware Detection Fail? A Systematic Analysis of Their Robustness to Evasion." ASE, 2025. https://arxiv.org/abs/2509.12197
+[5] Kim, T., Oh, S., Lee, K., Wang, W., Kwon, Y., Hong, S., and Kim, H. "When Does Wasm Malware Detection Fail? A Systematic Analysis of Their Robustness to Evasion." ASE, 2025. https://doi.org/10.1109/ASE63991.2025.00243
 
 [6] Naseem et al. "MINOS: A Lightweight Real-Time Cryptojacking Detection System." NDSS, 2021. https://www.ndss-symposium.org/wp-content/uploads/ndss2021_4C-4_24444_paper.pdf
 
