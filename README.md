@@ -150,23 +150,23 @@ Build a tool matrix: `tool | purpose | works on WASM? | maturity | limitation | 
 
 **Deliverable:** `notes/05-evaluation.md`
 
-- [ ] Define ground truth and labeling rules.
-- [ ] Define metrics:
+- [x] Define ground truth and labeling rules.
+- [x] Define metrics:
   - Precision, Recall, F1-score
   - False Positive Rate (critical for benign WASM)
   - Confusion matrix
   - Analysis time per sample (static / dynamic / total)
   - Coverage (e.g., % samples analyzed successfully, % boundary events captured)
-- [ ] Define baselines to compare against:
+- [x] Define baselines to compare against:
   - static-only
   - dynamic-only
   - hybrid (capability-boundary features)
   - simple signature/API-list baseline
-- [ ] Define ablation/questions:
+- [x] Define ablation/questions:
   - Do boundary/capability features improve detection over byte/static-only features?
   - Which capabilities or API combinations are most discriminative?
   - What is the FP cost on benign modules?
-- [ ] Define success criteria for "feasible first paper":
+- [x] Define success criteria for "feasible first paper":
   - reproducible pipeline
   - small but documented dataset
   - measurable improvement or clear empirical finding
