@@ -164,10 +164,10 @@ Docker is available and useful for reproducibility. It should be configured with
 - read-only sample mount;
 - temporary writable directory only where needed;
 - CPU and memory limits;
-- wall-clock timeout;
+- wall-clock timeout in the harness;
 - non-root execution where possible.
 
-Runtime-level limits should also be used. Wasmtime supports fuel and epoch based interruption, which can bound long running computation. WASI preopened directories should be empty or limited to a dummy test directory.
+Runtime-level limits should also be used. Wasmtime supports fuel and epoch based interruption, which can bound long running computation. The current lab harness enforces both fuel and a signal-based wall-clock timeout. WASI preopened directories should be empty or limited to a dummy test directory.
 
 ### 4.5 Data and machine learning
 

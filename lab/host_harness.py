@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Instrumented WASI-style host for inert synthetic WASM modules.
+"""Instrumented host for inert synthetic WASM modules.
 
 Every imported function is a mock. No callback opens a socket, starts a
 process, writes a real file, or contacts any external service. Boundary
@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import signal
 import time
 from pathlib import Path
 
@@ -62,10 +63,17 @@ def main() -> int:
     parser.add_argument("--trace", required=True, type=Path)
     parser.add_argument("--expected", type=Path)
     parser.add_argument("--fuel", type=int, default=200000)
+    parser.add_argument(
+        "--timeout", type=float, default=10.0,
+        help="wall-clock limit in seconds; 0 disables it",
+    )
     args = parser.parse_args()
 
     sample_id = args.sample_id or args.module.stem
     events: list[dict] = []
+
+    def on_timeout(signum, frame):
+        raise TimeoutError(f"wall-clock timeout exceeded ({args.timeout} seconds)")
 
     config = wasmtime.Config()
     config.consume_fuel = True
@@ -184,6 +192,7 @@ def main() -> int:
         "module": str(args.module),
         "sha256": sha256_file(args.module),
         "fuel_limit": args.fuel,
+        "timeout_seconds": args.timeout,
         "status": "ok",
         "error": None,
         "return_value": None,
@@ -191,7 +200,11 @@ def main() -> int:
     }
 
     started = time.monotonic()
+    previous_handler = signal.getsignal(signal.SIGALRM)
+    signal.signal(signal.SIGALRM, on_timeout)
     try:
+        if args.timeout > 0:
+            signal.setitimer(signal.ITIMER_REAL, args.timeout)
         instance = linker.instantiate(store, module)
         run = instance.exports(store)["run"]
         trace["return_value"] = run(store)
@@ -199,6 +212,8 @@ def main() -> int:
         trace["status"] = "trap"
         trace["error"] = f"{type(exc).__name__}: {exc}"
     finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous_handler)
         trace["elapsed_ms"] = round((time.monotonic() - started) * 1000, 3)
         trace["fuel_remaining"] = store.get_fuel()
 

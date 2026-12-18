@@ -18,7 +18,8 @@ python3 host_harness.py \
   --sample-id "$SAMPLE" \
   --trace "traces/${SAMPLE}.json" \
   --expected expected_traces.json \
-  --fuel 200000
+  --fuel 200000 \
+  --timeout 10
 
 printf '\nStep 4: Show observed boundary calls\n'
 python3 - <<'PY'

@@ -1,6 +1,9 @@
 FROM python:3.13-slim
 
-RUN pip install --no-cache-dir wasmtime
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends wabt \
+ && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir wasmtime==48.0.0
 
 WORKDIR /work
 

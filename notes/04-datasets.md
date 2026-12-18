@@ -68,8 +68,8 @@ Planned benign controls:
 
 | sample_id | purpose | expected capability profile |
 |---|---|---|
-| BEN-CTRL-001 | arithmetic and string processing | no host imports |
-| BEN-CTRL-002 | legitimate hash computation | function-level crypto pattern, no exfiltration-like host call |
+| SYN-BEN-001 | arithmetic and string processing | no host imports |
+| SYN-CRYPTO-001 | legitimate hash computation | function-level crypto pattern, no exfiltration-like host call |
 | BEN-CTRL-003 | compression-like routine | high memory use, no sensitive host imports |
 | BEN-CTRL-004 | benign clock usage | clock import only |
 | BEN-CTRL-005 | benign temp file read | file import limited to allowed temp directory |
@@ -173,6 +173,10 @@ Synthetic samples must be labeled as synthetic. They cannot support claims about
 | SYN-CAPCOMB-001 | suspicious synthetic | capability combination | dummy file read then mocked send | no network and no real files |
 | SYN-CRYPTO-001 | benign-sensitive synthetic | benign | legitimate hash routine | no external transfer |
 | SYN-OBF-001 | suspicious synthetic variant | lineage variant | same behavior as SYN-STAGE-001 with structural changes | generated from inert source only |
+| SYN-NETIOC-001 | suspicious synthetic | encoded endpoint | documentation-only IP string encoded with XOR, passed to mocked connect | no socket; mock writes to local trace |
+| SYN-NETIOC-002 | suspicious synthetic variant | encoded endpoint variant | structural variant with a different XOR key | no socket; same lineage as SYN-NETIOC-001 |
+| SYN-OBFIOC-001 | suspicious synthetic variant | layered encoded endpoint | split data segments, reversed bytes, and a second XOR layer | no socket; mock writes to local trace |
+| SYN-PRIVIOC-001 | suspicious synthetic | private-range string | RFC 1918 example string encoded and passed to mocked connect | no socket; not a usable host endpoint |
 
 The `behavior_class` column is descriptive and is not the frozen evaluation label. Evaluation labels are assigned in the manifest using the Part 5 vocabulary.
 
@@ -255,15 +259,15 @@ The README requires the initial table format `sample_id | source | type | label 
 
 ## 7. Initial Dataset Table
 
-Hashes are marked as pending until samples are actually collected or built. No hash is invented in this document.
+Hashes are marked as pending until samples are actually collected or built. Built lab modules have their recorded hashes in `lab/manifest.csv`. No hash is invented in this document.
 
 | sample_id | source | type | label | runtime | behaviors | hash | notes |
 |---|---|---|---|---|---|---|---|
 | BEN-WB-001 | WasmBench filtered release | real | benign_real | browser or unknown | diverse real-world uses | pending | select with metadata and check per-sample terms |
 | BEN-WB-020 | WasmBench filtered release | real | benign_real | browser or unknown | diverse real-world uses | pending | sample range placeholder |
 | BEN-WM-001 | WasmMal benign split | real | benign_real | browser or unknown | labeled benign by source study | pending | record VirusTotal labeling caveat |
-| BEN-CTRL-001 | local WAT build | control | synthetic_inert_benign | WASI | arithmetic and strings | pending | no host imports |
-| BEN-CTRL-002 | local WAT build | control | benign_sensitive_control | WASI | hash routine | pending | tests crypto false positives |
+| SYN-BEN-001 | local WAT build | control | synthetic_inert_benign | custom host | arithmetic and strings | lab/manifest.csv | no host imports |
+| SYN-CRYPTO-001 | local WAT build | control | benign_sensitive_control | custom host | hash routine | lab/manifest.csv | tests crypto false positives |
 | BEN-CTRL-005 | local WAT build | control | benign_sensitive_control | WASI | temp file read | pending | allowed dummy temp file only |
 | BEN-CTRL-006 | local WAT build | control | benign_sensitive_control | Node or custom host | mocked network call | pending | no real network |
 | MAL-WM-001 | WasmMal malicious split | real | suspicious_real | browser or unknown | mining or obfuscated behavior | pending | must record lineage_id |
@@ -271,12 +275,16 @@ Hashes are marked as pending until samples are actually collected or built. No h
 | MAL-SW-001 | SWAMPED sample set | real | suspicious_real | browser | cryptojacking | pending | from 43 cryptojacker set where available |
 | MAL-SW-010 | SWAMPED sample set | real | suspicious_real | browser | cryptojacking | pending | sample range placeholder |
 | MAL-WASI-001 | wasm-binary-database | real | suspicious_real | WASI | WASI call anomaly categories | pending | source_label anomaly; terms require inspection |
-| SYN-FILE-001 | local WAT build | synthetic | synthetic_inert_suspicious | WASI | dummy file probe | pending | no real files |
-| SYN-EXFIL-001 | local WAT build | synthetic | synthetic_inert_suspicious | custom host | mocked send to local log | pending | no network |
-| SYN-MINER-001 | local WAT build | synthetic | synthetic_inert_suspicious | WASI | bounded compute loop | pending | fuel and timeout limits |
-| SYN-STAGE-001 | local WAT build | synthetic | synthetic_inert_suspicious | custom host | XOR decode and marker handoff | pending | harmless payload only |
-| SYN-CAPCOMB-001 | local WAT build | synthetic | synthetic_inert_suspicious | WASI or custom host | file read then mocked send | pending | tests capability combination |
-| SYN-OBF-001 | generated variant | synthetic_variant | synthetic_variant | WASI or custom host | staged behavior variant | pending | same lineage as SYN-STAGE-001 |
+| SYN-FILE-001 | local WAT build | synthetic | synthetic_inert_suspicious | custom host | dummy canary read | lab/manifest.csv | no real files |
+| SYN-EXFIL-001 | local WAT build | synthetic | synthetic_inert_suspicious | custom host | mocked send to local log | lab/manifest.csv | no network |
+| SYN-MINER-001 | local WAT build | synthetic | synthetic_inert_suspicious | custom host | bounded compute loop | lab/manifest.csv | fuel and timeout limits |
+| SYN-STAGE-001 | local WAT build | synthetic | synthetic_inert_suspicious | custom host | XOR decode and marker handoff | lab/manifest.csv | harmless payload only |
+| SYN-CAPCOMB-001 | local WAT build | synthetic | synthetic_inert_suspicious | custom host | canary read then mocked send | lab/manifest.csv | tests capability combination |
+| SYN-OBF-001 | generated variant | synthetic_variant | synthetic_variant | custom host | staged behavior variant | lab/manifest.csv | same lineage as SYN-STAGE-001 |
+| SYN-NETIOC-001 | local WAT build | synthetic | synthetic_inert_suspicious | custom host | encoded documentation-only endpoint | lab/manifest.csv | no socket; mock logs to trace |
+| SYN-NETIOC-002 | generated variant | synthetic_variant | synthetic_variant | custom host | encoded endpoint variant | lab/manifest.csv | same lineage as SYN-NETIOC-001 |
+| SYN-OBFIOC-001 | generated variant | synthetic_variant | synthetic_variant | custom host | layered encoded endpoint | lab/manifest.csv | same lineage as SYN-NETIOC-001 |
+| SYN-PRIVIOC-001 | local WAT build | synthetic | synthetic_inert_suspicious | custom host | encoded private-range string | lab/manifest.csv | no socket; not a usable endpoint |
 
 This table is an acquisition plan, not a claim that samples are already present.
 
@@ -291,8 +299,8 @@ The minimum viable dataset for version one is:
 | benign real-world modules | 20 | basic negative class |
 | benign controls | 6 | false positive analysis on benign-but-sensitive behavior |
 | real suspicious or malicious modules | 15 | evidence from real samples |
-| synthetic inert modules | 8 | controlled boundary ground truth |
-| total core samples | 49 | usable for descriptive evaluation and simple baselines |
+| synthetic inert modules | 12 | controlled boundary ground truth |
+| total core samples | 53 | usable for descriptive evaluation and simple baselines |
 
 A slightly stronger recommended target is:
 
@@ -301,8 +309,8 @@ A slightly stronger recommended target is:
 | benign real-world modules | 30 |
 | benign controls | 6 to 8 |
 | real suspicious or malicious modules | 20 to 25 |
-| synthetic inert modules | 8 to 10 |
-| total core samples | 64 to 73 |
+| synthetic inert modules | 12 |
+| total core samples | 68 to 75 |
 
 Functionality-preserving variants can add robustness evidence, but they must not be counted as independent samples. A dataset of 60 well-documented samples with lineage control is more defensible than thousands of duplicated files.
 

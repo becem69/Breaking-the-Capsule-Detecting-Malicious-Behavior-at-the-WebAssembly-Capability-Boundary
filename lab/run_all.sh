@@ -13,7 +13,8 @@ for wasm in out/*.wasm; do
     --sample-id "$id" \
     --trace "traces/${id}.json" \
     --expected expected_traces.json \
-    --fuel 200000
+    --fuel 200000 \
+    --timeout 10
 done
 
 python3 extract_features.py

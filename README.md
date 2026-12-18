@@ -211,7 +211,7 @@ Create `notes/feasibility-note.md` (1-2 pages max) with this structure:
 
 ## Practical lab exercises (inert synthetic)
 
-The `lab/` directory contains **12 inert WASM exercises**. They are synthetic controls for the capability-boundary method, not operational malware. All 12 build with `wat2wasm`, validate with `wasm-tools`, run in the instrumented host, and match their expected boundary traces. The rule baseline matches 12/12 synthetic controls.
+The `lab/` directory contains **12 inert WASM exercises**. They are synthetic controls for the capability-boundary method, not operational malware. All 12 build with `wat2wasm`, validate with `wasm-tools`, run in the instrumented host, and match their expected boundary traces. The harness uses mocked `lab.*` imports and enforces fuel plus a 10-second wall-clock timeout. The rule baseline matches 12/12 synthetic controls.
 
 Breakdown by normalized label:
 

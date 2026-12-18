@@ -24,7 +24,7 @@ for row in rows:
         row["sha256"] = "NOT_BUILT"
 
 with manifest_path.open("w", newline="", encoding="utf-8") as handle:
-    writer = csv.DictWriter(handle, fieldnames=fieldnames)
+    writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
     writer.writeheader()
     writer.writerows(rows)
 
