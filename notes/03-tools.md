@@ -6,7 +6,7 @@ Breaking the Capsule: Detecting Malicious Behavior at the WebAssembly Capability
 
 ## Abstract
 
-This part evaluates the tools needed for the hybrid methodology defined in Part 2. The evaluation covers WASM parsing and validation, static inspection, reverse engineering support, dynamic execution, boundary tracing, sandboxing, and data analysis. The key finding is that the core toolchain needed for a first prototype is already available on this machine. WebAssembly Binary Toolkit and Binaryen can extract structural information, wasm-tools can validate and print modules, Wasmtime and Wasmer can run WASI modules, WasmEdge provides a second standalone runtime, and Python with scikit-learn can support baseline classification. The main gap is not the absence of individual tools. The gap is the absence of a single reproducible harness that maps host imports and WASI calls into a stable capability schema and records boundary crossings without modifying the analyzed module. This gap is useful for the research because it can become part of the practical contribution.
+This part evaluates the tools required by the hybrid methodology in Part 2. It covers parsing and validation, static inspection, reverse engineering support, dynamic execution, boundary tracing, sandboxing, and data analysis. The practical finding is that the core toolchain is already available: WABT and Binaryen expose structural information, wasm-tools validates and prints modules, Wasmtime and Wasmer run WASI modules, WasmEdge provides a second runtime, and Python with scikit-learn supports baselines. The remaining work is integration. A reproducible harness must map host imports and WASI calls into a stable capability schema and record boundary crossings without altering the analyzed module. Building that harness is part of the practical contribution.
 
 ## 1. Purpose of This Part
 
@@ -16,7 +16,7 @@ The purpose of this part is to answer three practical questions:
 2. Can boundary crossings be captured dynamically without modifying the WASM sample?
 3. What is missing, and can that missing piece become a research contribution?
 
-The tool evaluation is based on the current environment, a Kali Linux rolling system verified on 17 December 2026. The tools were checked by command availability and version output. Practical verdicts are given as `usable now`, `needs test`, or `not suitable`.
+The tool evaluation is based on the current environment, a Kali Linux rolling system verified on 17 December 2026. The tools were checked by command availability and version output. Practical verdicts are given as `usable now`, `needs test`, or `not suitable`. The aim is to choose tools that can be used now.
 
 ## 2. Installed and Verified Environment
 
@@ -137,7 +137,7 @@ They are less reliable for semantic interpretation. For example, a function name
 
 Ghidra, radare2, and rizin can help with manual inspection, but they should not be treated as the primary feature source. Their WASM support varies by version and plugin setup, and their output is not optimized for capability-boundary feature extraction.
 
-The primary static analyzer should be a custom script built on stable textual or binary representations from `wasm-tools` and WABT. Python is sufficient for version one. Rust can be considered later if parsing volume becomes a problem.
+The primary static analyzer should be a custom script built on stable textual or binary representations from `wasm-tools` and WABT. This keeps the feature source auditable and tied to versioned tool output. Python is sufficient for version one. Rust can be considered later if parsing volume becomes a problem.
 
 ### 4.3 Dynamic boundary tracing
 
@@ -153,7 +153,7 @@ This allows boundary crossings to be captured without changing the analyzed WASM
 
 For browser WASM, the same principle applies. Before module instantiation, the harness can wrap imported JavaScript functions such as `fetch`, `WebSocket`, `postMessage`, `Worker`, timers, or crypto APIs. The wrapper logs the call and then either forwards it to a mock implementation or denies it.
 
-The default Wasmtime, Wasmer, and WasmEdge command line interfaces are not enough by themselves for a complete trace. They can run modules, but a custom embedder or harness is needed to record structured boundary events. This is a core implementation task for the practical part of the paper.
+The default Wasmtime, Wasmer, and WasmEdge command line interfaces can run modules. They do not produce a complete trace on their own. A custom embedder or harness is needed to record structured boundary events. This is why the harness is the central implementation task for the practical part of the paper.
 
 ### 4.4 Sandboxing
 
@@ -197,7 +197,7 @@ A custom capability schema is needed to convert raw import names into research f
 | worker and concurrency | Worker, postMessage, shared memory | enables parallel or background activity |
 | crypto-like host API | subtle crypto or hashing host functions | supports encoding, hashing, or mining |
 
-This schema is not a detector by itself. It is a common language for static and dynamic features.
+This schema provides a common language for static and dynamic features. It is deliberately conservative: a capability category describes what a module can access. It does not explain why the module accesses it.
 
 ## 6. Answers to the README Questions
 
@@ -230,7 +230,7 @@ The main missing items are:
 4. a reproducibility layer that records tool versions, hashes, runtime limits, and traces;
 5. an evaluation of whether boundary features outperform byte-level and signature baselines.
 
-These gaps are useful for the research contribution. They are practical artifacts that can be released with the paper.
+These gaps belong to the research contribution. The harness, schema, manifest, and reproducibility layer are practical artifacts that can be released with the paper and evaluated by other researchers.
 
 ## 7. Practical Verdict Summary
 
@@ -284,4 +284,4 @@ This toolchain is sufficient to run the first experiment on benign modules and i
 
 ## 9. Conclusion
 
-The environment is adequate for the first experimental stage. The core need is not more software, but careful integration. The highest value implementation work is the boundary harness and the capability schema. These artifacts allow static and dynamic observations to be compared in a reproducible way. They also directly support the research claim that the WASM capability boundary is a measurable detection surface.
+The environment is adequate for the first experimental stage. The main remaining work is integration rather than software acquisition. The highest value implementation work is the boundary harness and the capability schema. These artifacts allow static and dynamic observations to be compared in a reproducible way. They also directly support the research claim that the WASM capability boundary is a measurable detection surface.

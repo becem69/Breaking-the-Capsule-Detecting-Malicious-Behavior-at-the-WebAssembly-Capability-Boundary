@@ -6,7 +6,7 @@ Breaking the Capsule: Detecting Malicious Behavior at the WebAssembly Capability
 
 ## Abstract
 
-This part defines the methodology for studying malicious behavior at the WebAssembly capability boundary. The proposed approach is hybrid: static analysis extracts the capabilities that a module declares and structurally exposes, while dynamic analysis observes the capabilities that the module actually exercises during sandboxed execution. Combining these views addresses two weaknesses of prior work. Static-only methods can miss behavior that appears only at runtime, while dynamic-only methods can miss unexecuted paths and depend heavily on a specific host environment. The methodology is designed for a first feasible study: a small curated dataset, an instrumented sandbox, interpretable capability-boundary features, and baselines that allow the value of the boundary view to be measured.
+This part turns the research question into a testable methodology. The design is hybrid: static analysis records the capabilities a module declares and structurally exposes, and dynamic analysis observes the capabilities it actually exercises in a sandbox. These views address complementary weaknesses. Static-only methods miss behavior that appears only at runtime; dynamic-only methods miss unexecuted paths and depend on a particular host. The methodology is intentionally modest: a small curated dataset, an instrumented sandbox, interpretable boundary features, and baselines that can show whether the boundary view adds value.
 
 ## 1. Research Design
 
@@ -24,7 +24,7 @@ The study compares several analysis configurations:
 4. Dynamic capability-boundary analysis using observed host or WASI call traces.
 5. Hybrid analysis combining static and dynamic boundary features.
 
-The comparison is designed to answer whether boundary features add detection value and whether the hybrid design improves reliability without excessive analysis cost.
+The comparison is designed to answer whether boundary features add detection value and whether the hybrid design improves reliability without excessive analysis cost. The boundary hypothesis is tested against simpler alternatives rather than in isolation, which keeps the claim falsifiable.
 
 ## 2. Analysis Strategy
 
@@ -81,7 +81,7 @@ Hybrid features include:
 - memory exported statically and then used in host calls dynamically;
 - mismatch between module purpose and requested capabilities.
 
-This combination is expected to improve both detection and explanation. For example, a module that imports file and network capabilities is not necessarily malicious, but a module that reads a canary file and then passes a derived buffer to a mocked network import is more suspicious. The hybrid view captures this relationship.
+This combination is expected to improve both detection and explanation. For example, a module that imports file and network capabilities may be harmless. A module that reads a canary file and then passes a derived buffer to a mocked network import is more suspicious. The hybrid view captures this relationship. This is the project's core analytical bet: relationships between capabilities are more informative than isolated API names.
 
 ## 3. Feature Model
 
@@ -184,7 +184,7 @@ Each benign module is recorded with source URL, collection date, license, hash, 
 
 Known malicious modules may be collected from public research datasets and published sources. The WasmMal-15K dataset and cryptojacking samples referenced in prior work are candidates. Their license and label quality must be checked before use.
 
-A key limitation is that many available malicious samples are cryptojacking samples. To avoid a mining-only study, the dataset will include inert synthetic modules that represent other threat-model behaviors.
+A key limitation is that many available malicious samples are cryptojacking samples. To avoid a mining-only study, the dataset will include inert synthetic modules that represent other threat-model behaviors. This is a deliberate design choice: the synthetic set tests boundary coverage using known events.
 
 ### 4.3 Synthetic inert modules
 
@@ -219,7 +219,7 @@ Each sample should be stored with the following metadata:
 
 ## 5. Sandbox Design
 
-Safe execution is a requirement of the research, not an optional detail.
+Safe execution is a requirement of the research.
 
 The dynamic environment should satisfy these constraints:
 
@@ -253,12 +253,12 @@ The study will use interpretable classical models, such as:
 - support vector machine;
 - gradient boosting if needed.
 
-The input feature sets will be:
+The input feature sets are named to match the evaluation protocol:
 
-- static byte and structure features only;
-- static capability features only;
-- dynamic boundary features only;
-- hybrid boundary features.
+- B1 static byte and structure features;
+- B2 static capability features;
+- B3 dynamic boundary features;
+- B4 hybrid capability-boundary features.
 
 The comparison between these feature sets is the main experiment.
 
@@ -293,9 +293,9 @@ The same procedure is applied to benign, malicious, and synthetic samples.
 
 ## 8. Runtime Choice
 
-The first practical implementation should begin with WASI or a controlled Node harness.
+The first practical implementation will begin with a WASI-first harness. Other runtimes remain outside version one.
 
-WASI is recommended for the first prototype because:
+WASI is the v1 target because:
 
 - capabilities are explicit imports;
 - execution can be controlled with a runtime;
@@ -307,7 +307,7 @@ A browser-focused study has richer real-world cryptojacking data, but it depends
 
 ## 9. Practical Component
 
-The practical component consists of developing inert proof-of-concept modules and a harness that records boundary crossings. This is not operational malware development. The modules simulate suspicious capability patterns safely.
+The practical component consists of developing inert proof-of-concept modules and a harness that records boundary crossings. The work stays within the boundary of inert proof-of-concept development. The modules simulate suspicious capability patterns safely so that the pipeline can be tested against known events.
 
 The practical component supports the paper in three ways:
 
@@ -328,7 +328,7 @@ Several limitations are expected:
 - sandbox artifacts may influence behavior;
 - capability-based detection may create false positives for benign tools that require sensitive capabilities.
 
-These limitations will be reported explicitly and will guide the interpretation of results.
+These limitations determine how far the final claims can reach. They will be reported explicitly and will guide the interpretation of results.
 
 ## 11. Expected Output of Part 2
 

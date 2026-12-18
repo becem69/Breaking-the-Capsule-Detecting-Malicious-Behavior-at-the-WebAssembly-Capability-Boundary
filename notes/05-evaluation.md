@@ -6,11 +6,11 @@ Breaking the Capsule: Detecting Malicious Behavior at the WebAssembly Capability
 
 ## Abstract
 
-This part defines the evaluation criteria for the WebAssembly capability-boundary study before any experiment is run. The evaluation is designed as a feasibility study, not as a claim of general malware detection performance. It separates real-world evidence from controlled synthetic evidence, applies lineage-aware splits, and measures both detection quality and analysis coverage. The primary comparison is between byte or structure baselines, static capability features, dynamic boundary features, and hybrid capability-boundary features. Metrics include precision, recall, F1-score, false positive rate, confusion matrices, analysis time, and coverage of expected boundary events. The success criteria require a reproducible pipeline, a documented dataset, measurable out-of-sample results or a clear negative finding, and an honest statement of limits. No performance values are reported in this part.
+This part fixes the evaluation criteria before any experiment is run. The evaluation is a feasibility study, not a claim about general malware detection performance. It separates real-world evidence from controlled synthetic evidence, applies lineage-aware splits, and measures both detection quality and analysis coverage. Byte and structure baselines are compared with static capability features, dynamic boundary features, and their combination. Metrics include precision, recall, F1-score, false-positive rate, confusion matrices, analysis time, and coverage of expected boundary events. Success requires a reproducible pipeline, a documented dataset, measurable out-of-sample results or a clear negative finding, and an honest statement of limits. No performance values are reported here.
 
 ## 1. Purpose and Status
 
-The purpose of this part is to fix the evaluation protocol in advance. This prevents the final numbers from being selected after seeing the results and keeps the practical work within the stated safety boundary.
+The purpose of this part is to fix the evaluation protocol in advance. This prevents the final numbers from being selected after seeing the results and keeps the practical work within the stated safety boundary. Fixing the protocol first also makes a negative result informative rather than merely disappointing.
 
 This part does not report experimental results. Any metric value, threshold, or performance claim will be added only after the pipeline has been run on the frozen dataset. The evaluation answers three questions:
 
@@ -61,7 +61,7 @@ Primary metrics use high and medium confidence labels. Low confidence labels are
 | Set | Samples | Purpose |
 |---|---|---|
 | E1 real-world detection | `benign_real` and `suspicious_real` | Main out-of-sample detection comparison |
-| E2 false positive stress | `benign_real` with sensitive imports, `benign_sensitive_control`, and benign synthetic controls | Measure false positives on benign-but-sensitive behavior |
+| E2 false positive stress | `benign_real` with sensitive imports, `benign_sensitive_control`, and `synthetic_inert_benign` | Measure false positives on benign-but-sensitive behavior |
 | E3 controlled ground truth | `synthetic_inert_suspicious` and benign controls | Verify expected static and dynamic boundary events |
 | E4 robustness and lineage | Original samples and their functionality-preserving variants | Test stability under structural change without counting variants as independent samples |
 
@@ -136,7 +136,7 @@ The following configurations are evaluated:
 |---|---|---|---|
 | B0 | Signature and API list | Suspicious imports, strings, and simple rules | Simplest practical baseline |
 | B1 | Static byte and structure | File size, section sizes, opcode histogram, entropy, function counts | Byte-level baseline |
-| B2 | Static capability boundary | Imports, exports, memory declarations, call-to-import structure | Static ablation |
+| B2 | Static capability | Imports, exports, memory declarations, call-to-import structure | Static ablation |
 | B3 | Dynamic boundary | Observed host call names, sequences, frequencies, argument categories, resource indicators | Dynamic ablation |
 | B4 | Hybrid capability boundary | Static and dynamic boundary features combined | Proposed detector |
 
@@ -161,7 +161,7 @@ Feature importance is used for explanation only. It is not treated as proof that
 
 ## 7. Success Criteria for a Feasible First Paper
 
-A successful first study does not require high detection accuracy by itself. The following conditions define a defensible feasibility result:
+A successful first study does not require high detection accuracy by itself. The project is testing whether a research question can be measured credibly. The following conditions define a defensible feasibility result:
 
 1. **Reproducible pipeline.** Feature extraction, sandbox configuration, model settings, seeds, and tool versions are recorded. A second run with the same manifest produces the same extracted records.
 2. **Documented dataset.** The final dataset meets the minimum viable size defined in Part 4. Every sample has provenance, hash, label, confidence, and lineage identifier.
@@ -212,7 +212,7 @@ These threats must be discussed beside the results, not deferred to a final sent
 
 ## 10. Conclusion
 
-This evaluation design treats capability-boundary detection as a measurable research question while keeping the evidence honest. It compares simple baselines with static, dynamic, and hybrid boundary features under lineage-aware splits. It measures false positives on benign-but-sensitive modules and validates the harness through inert synthetic controls. The outcome will be judged by reproducibility, measurement quality, clear comparison, and honest limits. A negative result remains useful if it is well measured and clearly explained.
+This evaluation design treats capability-boundary detection as a measurable research question while keeping the evidence honest. It compares simple baselines with static, dynamic, and hybrid boundary features under lineage-aware splits. It measures false positives on benign-but-sensitive modules and validates the harness through inert synthetic controls. The design privileges interpretability and measurement discipline over raw accuracy. The outcome will be judged by reproducibility, measurement quality, clear comparison, and honest limits. A negative result remains useful if it is well measured and clearly explained.
 
 ## 11. Expected Output of Part 5
 

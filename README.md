@@ -4,21 +4,21 @@ This folder tracks the first research-paper direction discussed with Dr. Haifa B
 
 ## Chosen direction
 
-**Primary topic (motivating, to validate):** Detection of malicious behaviors hidden by WebAssembly encapsulation, through analysis of the capability boundary between a WASM module and its host environment.
+**Primary topic (motivating, to validate):** Detecting malicious behavior hidden by WebAssembly encapsulation by analyzing the capability boundary between a WASM module and its host environment.
 
-**Why this angle is interesting:** WebAssembly encapsulates computation behind a compact binary format, a linear-memory model, and an explicit import/export interface. This encapsulation is useful for portability and performance, but it can also hide malicious logic from traditional web and malware analysis tools. The research focuses on how malicious modules abuse this encapsulation boundary (imports, exports, memory, WASI/host capabilities, and opaque control flow) to conceal behavior.
+**Why this angle is interesting:** WebAssembly packages computation in a compact binary format with linear memory and an explicit import and export interface. That design supports portability and performance, but it also limits what conventional web and malware analysis tools can see. The study asks how a malicious module can abuse this boundary, through imports, exports, memory, WASI or host capabilities, and opaque control flow, while concealing its internal logic.
 
-**Backup topics (more feasible / better scoped):**
-1. Triage analysis of macOS Mach-O malware (most feasible for a first paper).
-2. Configuration extraction from PE loaders (relevant but technically heavier: emulation, memory analysis, crypto routine identification).
+**Backup topics (more feasible or better scoped):**
+1. Triage analysis of macOS Mach-O malware, which is the most feasible for a first paper.
+2. Configuration extraction from PE loaders, which is relevant but technically heavier because it requires emulation, memory analysis, and identification of crypto routines.
 
 ## Dr. Haifa's feedback (summary)
 
-- The three proposals are interesting, but feasibility and complexity differ.
-- Mach-O malware triage is the most feasible for a first research work because the problem is well bounded and results can be evaluated with an automated analysis pipeline.
-- PE loader config extraction is relevant but more complex (emulation, memory analysis, crypto routine identification).
-- WASM malware analysis is interesting and potentially original, but harder to make concrete. It requires checking availability of tools, datasets, and scientific references, and the feasibility of analyzing obfuscation, encryption, and interactions with the host environment.
-- Since WASM motivates me most, I should deepen it around a clear problem statement and verify feasibility.
+- The three proposals are interesting, but they differ in feasibility and technical complexity.
+- Mach-O malware triage is the most feasible starting point because the problem is well bounded and can be evaluated with an automated analysis pipeline.
+- PE loader configuration extraction is relevant, but it requires emulation, memory analysis, and crypto routine identification.
+- WASM malware analysis is interesting and potentially original, but it needs a clearer problem statement and a feasibility check. The main open questions are tool availability, usable datasets, scientific references, and the practicality of analyzing obfuscation, encryption, and host interactions.
+- WASM is the direction I find most motivating, so I will deepen it around a clear research question and a realistic evaluation plan.
 
 ## Working problem statement (to refine)
 
@@ -46,7 +46,7 @@ Produce a short feasibility note that proves the WASM topic has:
 - [x] Write the core research question in one sentence.
   - Example direction: *How can malicious intent encapsulated in a WASM module be detected by modeling its exposed capabilities and boundary crossings, beyond static byte signatures?*
 - [x] Define scope (to keep it feasible):
-  - Target: one primary runtime first (browser WASM or WASI/Node.js WASM).
+  - Target: WASI-first for the first prototype. Browser and Node.js support remains outside version one.
   - Focus: encapsulation boundary and capability surface (imports, exports, memory, host/WASI calls, data passed across the boundary).
   - Out of scope (for v1): full support for every runtime, kernel-level sandbox escapes, large-scale production deployment.
 - [x] Define the threat model:
@@ -140,7 +140,7 @@ Build a tool matrix: `tool | purpose | works on WASM? | maturity | limitation | 
   - store hashes, provenance, licenses/terms, collection date
   - keep samples in isolated storage; prefer inert/synthetic when possible
 - [x] Build an initial dataset table: `sample_id | source | type | label | runtime | behaviors | hash | notes`.
-- [x] Decide minimum viable dataset size for v1 (small but clean is better than large/noisy).
+- [x] Decide minimum viable dataset size for v1 (prioritize provenance and label quality over volume).
 
 **Questions to answer:**
 - Are there enough labeled malicious WASM samples for evaluation?
@@ -188,10 +188,10 @@ Create `notes/feasibility-note.md` (1-2 pages max) with this structure:
 
 ## Suggested 4-week plan
 
-- **Week 1:** Literature map + finalize problem statement + confirm WASM scope (browser or WASI).
-- **Week 2:** Tooling spike (`wasm-tools`/`wabt` + instrumented runtime) on 5 benign + 5 malicious/synthetic samples.
-- **Week 3:** Build tiny labeled dataset + run static/dynamic extraction + baseline metrics.
-- **Week 4:** Write feasibility note with results, limits, and go/no-go recommendation.
+- **Week 1:** Confirm the WASI-first scope, capability schema, and safety policy; run a tooling spike on five benign and five synthetic or published samples.
+- **Week 2:** Assemble the lineage-aware dataset and manifest; finalize host wrappers and sandbox limits.
+- **Week 3:** Run extraction and baseline models under grouped folds; compute metrics and coverage.
+- **Week 4:** Interpret results, document limits, and issue the go or no-go recommendation.
 
 ## Risks to watch (be explicit)
 

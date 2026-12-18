@@ -6,13 +6,13 @@ Breaking the Capsule: Detecting Malicious Behavior at the WebAssembly Capability
 
 ## Abstract
 
-WebAssembly (WASM) has become a standard execution format for web and server-side applications because it offers portability, compact binaries, and near native performance. The same properties also create an opportunity for abuse. A malicious actor can place harmful logic inside a WASM module, where the internal control flow and memory state are less visible to conventional inspection, while exposing only the minimal interface required to interact with the host. This paper proposes a research direction centered on that asymmetry. The central claim is that malicious behavior, even when encapsulated inside a WASM module, must still cross a capability boundary through imports, exports, memory, and host or WASI calls. The first part of this work defines the problem, delimits a feasible scope, presents a threat model, and reviews the existing literature on WASM malware detection and analysis. The review identifies a gap between cryptojacking-specific detectors, byte-level learning models that are vulnerable to semantics-preserving perturbation, and the limited use of capability-boundary features as a general detection surface.
+WebAssembly (WASM) is now a standard execution format for web and server-side applications because it is portable, compact, and close to native performance. Those same qualities make it attractive for abuse. A malicious actor can hide harmful logic inside a module whose internal control flow and memory state are hard to inspect, while exposing only the minimum interface needed to interact with the host. This paper argues that the capability boundary is a useful place to detect such behavior. Even when the computation inside a module is opaque, malicious effects still depend on imports, exports, memory, and host or WASI calls. Part 1 states the problem, fixes a feasible scope, defines the threat model, and reviews prior work on WASM malware detection and analysis. The literature shows strong progress on cryptojacking and adversarial robustness, but it leaves a gap: capability-boundary features have not been evaluated as a general detection surface across static declarations and dynamic host use.
 
 ## 1. Introduction
 
 WebAssembly is designed as a sandboxed execution environment with a capability-based security model. A WASM module has no ambient access to the operating system, network, or browser APIs. Every external effect depends on functions and resources explicitly provided by the host environment. In browser deployments, those capabilities are exposed through JavaScript host functions and Web APIs. In standalone deployments, they are commonly exposed through the WebAssembly System Interface (WASI).
 
-This design improves isolation, but it also changes the malware analysis problem. Traditional web malware analysis can often inspect JavaScript source code, browser API usage, or native binary behavior. In contrast, a WASM module can encapsulate computation in a low-level binary format with linear memory and structured control flow. Obfuscation, encryption, packing, or indirect control transfer inside the module can reduce the value of static signatures. The defensive question is therefore not only whether the module is internally suspicious, but also whether the capabilities it requests and exercises at the host boundary reveal malicious intent.
+This design improves isolation, but it also changes the malware analysis problem. Traditional web malware analysis can often inspect JavaScript source code, browser API usage, or native binary behavior. A WASM module instead encapsulates computation in a low-level binary format with linear memory and structured control flow. Obfuscation, encryption, packing, or indirect control transfer can reduce the value of static signatures. The practical implication is that the boundary can still be observed even when the internals cannot be fully understood. The defensive question therefore has two parts: whether the module is internally suspicious, and whether the capabilities it requests and exercises at the host boundary reveal malicious intent.
 
 This research addresses the following question:
 
@@ -22,7 +22,7 @@ This research addresses the following question:
 
 The problem studied in this work is the detection of malicious behavior in WebAssembly modules when internal module logic is partially or fully opaque. The term "encapsulation" is used here in a security analysis sense: WASM packages executable logic behind a binary interface that separates internal computation from host-visible effects.
 
-A detector that relies only on byte signatures, raw opcode patterns, or mining-specific heuristics may fail when the malicious module is repacked, obfuscated, or adapted to a different malicious goal. A detector that relies only on dynamic execution may miss behaviors that are not triggered during a run, and it may be difficult to deploy safely. The proposed direction is to treat the capability boundary as the primary observable surface. The boundary includes:
+A detector that relies only on byte signatures, raw opcode patterns, or mining-specific heuristics may fail when the malicious module is repacked, obfuscated, or adapted to a different malicious goal. A detector that relies only on dynamic execution may miss behaviors that are not triggered during a run, and it may be difficult to deploy safely. The direction taken here is to treat the capability boundary as the first observable surface. This is a scope choice made for measurability; internal features may still contribute in later work. The boundary includes:
 
 - imported host functions and WASI functions;
 - exported functions and exported memory or tables;
@@ -30,7 +30,7 @@ A detector that relies only on byte signatures, raw opcode patterns, or mining-s
 - sequences of host calls observed during execution;
 - data and resource interactions that cross the module and host interface.
 
-The central hypothesis is that malicious modules can hide how they compute, but they cannot obtain external effects without requesting and using capabilities through this boundary.
+The central hypothesis is that malicious modules can hide how they compute. External effects still require requested and used capabilities through this boundary.
 
 ## 3. Scope
 
@@ -38,12 +38,14 @@ The scope of the first version is intentionally narrow so that the work remains 
 
 ### 3.1 In scope
 
-- One primary runtime target for the first prototype: either browser-hosted WASM or WASI/standalone WASM. The final choice will be fixed after a tooling spike.
+- One primary runtime target for the first prototype: WASI-first. Browser and Node.js support remains future work.
 - Static extraction of the capability surface from WASM binaries.
 - Dynamic tracing of boundary crossings in an instrumented sandbox.
 - A hybrid analysis that combines static capability extraction with dynamic boundary observation.
 - A small, curated, and documented dataset containing benign modules, known malicious or suspicious modules where available, and inert synthetic modules created for controlled evaluation.
 - A baseline detector based on interpretable rules or classical machine learning over capability-boundary features.
+
+These choices keep the first study testable within a short research cycle.
 
 ### 3.2 Out of scope
 
@@ -55,7 +57,7 @@ The scope of the first version is intentionally narrow so that the work remains 
 
 ### 3.3 Practical component in a research environment
 
-The research can include a practical component, and such a component would strengthen the paper if it is controlled and well documented. The appropriate form is not the development of an operational malware sample. The appropriate form is the development of inert proof-of-concept WASM modules that exercise selected malicious capability patterns inside an isolated environment.
+A practical component can strengthen the paper if it is controlled and well documented. Its value lies in measuring detection coverage under controlled conditions. The appropriate artifact is an inert proof-of-concept WASM module that exercises selected malicious capability patterns inside an isolated environment.
 
 A defensible practical component would satisfy the following conditions:
 
@@ -64,7 +66,7 @@ A defensible practical component would satisfy the following conditions:
 3. **No real misuse:** no live command and control, no credential theft, no unauthorized data exfiltration, no persistence, and no mining connected to a real pool or wallet.
 4. **Clear labeling:** synthetic modules are labeled as synthetic and are separated from real-world samples in the dataset.
 5. **Reproducibility:** source code, build commands, hashes, runtime configuration, and observed traces are recorded.
-6. **Research purpose:** the goal is to evaluate detection coverage and measurement quality, not to produce a usable malicious tool.
+6. **Research purpose:** the goal is to evaluate detection coverage and measurement quality.
 
 This approach is consistent with the dataset plan in the project README, which allows synthetic inert lab samples with transparent labeling. It also addresses a practical limitation in WASM malware research: publicly available malicious samples are limited, often mining-focused, and not always well labeled.
 
@@ -107,11 +109,11 @@ WASM encapsulation affects the defender and the attacker differently.
 | Capabilities | The semantic intent of internal computation | The declared capability surface, such as WASI file, network, clock, random, or environment functions |
 | Execution | Internal branches not reached during one run | Observed host call sequences, argument categories, return values, and resource usage during traced execution |
 
-This asymmetry motivates the capability-boundary view. The module may conceal the implementation of a malicious routine, but the routine still needs capabilities to affect the host environment. A miner needs compute cooperation and often scheduling or worker interaction. An exfiltration routine needs a channel to the host or network. A file-stealing routine needs file-system access. The boundary is therefore a constrained observation point.
+This asymmetry motivates the capability-boundary view. The module may conceal the implementation of a malicious routine, but the routine still needs capabilities to affect the host environment. A miner needs compute cooperation and often scheduling or worker interaction. An exfiltration routine needs a channel to the host or network. A file-stealing routine needs file-system access. The implication for detection is straightforward: the boundary cannot reveal every malicious routine. It does constrain what any effective routine must do.
 
 ## 6. Related Work
 
-This section summarizes the first pass of relevant work. The goal is not to be exhaustive but to identify the main approaches and their limits.
+This section summarizes the first pass of relevant work. The selection is deliberately narrow and identifies the main approaches and their limits.
 
 ### 6.1 Surveys and security background
 
@@ -141,7 +143,7 @@ JWBinder studies JavaScript and WebAssembly multilingual malware [14]. It recons
 
 ### 6.4 WASI and anomaly detection
 
-Recent work has also considered WASI calls as a signal for anomaly detection in WebAssembly applications [15][16]. These studies are directly relevant because they treat host-call behavior as observable evidence. However, the available first-pass evidence suggests that this line of work is still limited in dataset size, behavior diversity, and comparison against adversarially robust baselines. The present proposal can build on this idea by making the capability boundary explicit across both static declarations and dynamic traces.
+Recent work has also considered WASI calls as a signal for threat identification and anomaly detection in WebAssembly applications [15][16]. These studies are directly relevant because they treat host-call behavior as observable evidence. Their focus is narrower than the present plan: they evaluate WASI-call signals, while this study compares declared and observed capabilities under lineage-aware splits and benign-sensitive controls.
 
 ## 7. Limits of Existing Work
 
@@ -163,7 +165,7 @@ The gap addressed by this work is the absence of a clear, reproducible evaluatio
 - an empirical comparison between boundary features and simple static or signature baselines;
 - an analysis of false positives on benign but sensitive modules.
 
-The contribution is not claimed as a complete solution to WASM malware detection. It is a feasibility-oriented research contribution that tests whether the capability boundary provides a stable and measurable signal.
+This project does not claim a complete solution to WASM malware detection. The strongest defensible outcome is a test of whether the boundary adds measurable signal under controlled conditions. The value of the work therefore rests on careful measurement and explicit limits.
 
 ## 9. Conclusion of Part 1
 

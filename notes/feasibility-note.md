@@ -1,16 +1,20 @@
 # Feasibility Note: WASM Malware Detection at the Capability Boundary
 
-**For:** Dr. Haifa Ben Saber  
-**Date:** 17 December 2026  
+**For:** Dr. Haifa Ben Saber
+
+**Date:** 17 December 2026
+
+**Revised:** 18 December 2026
+
 **Status:** Planning note. No experimental results are claimed.
 
 ## 1. Title and Problem Statement
 
 **Working title:** Breaking the Capsule: Detecting Malicious Behavior at the WebAssembly Capability Boundary
 
-WebAssembly packages computation in a compact binary format with linear memory and an explicit import and export interface. This supports portability and performance, but it also limits what conventional analysis tools can observe. The study asks how malicious behavior can be detected by analyzing the boundary between a module and its host. The boundary includes declared imports and exports, memory layout, call structure, WASI or host function use, and the sequence of capabilities exercised during execution.
+WebAssembly packages computation in a compact binary format with linear memory and an explicit import and export interface. This supports portability and performance, but it also limits what conventional analysis tools can observe. The study asks how malicious behavior can be detected by analyzing the boundary between a module and its host. The boundary includes declared imports and exports, memory layout, call structure, WASI or host function use, and the sequence of capabilities exercised during execution. This framing keeps the claim narrow: the study tests whether boundary observations are measurable and useful. It does not claim that a single feature set solves WASM malware detection.
 
-Version one is WASI-first. Browser and Node.js harnesses are deferred until the capability schema and tracing pipeline are stable. This is a feasibility study, not a claim of general malware detection performance.
+Version one is WASI-first. Browser and Node.js support remains future work. This is a feasibility study rather than a claim of general malware detection performance.
 
 ## 2. Context and Limits of Existing Approaches
 
@@ -43,11 +47,11 @@ The main comparison is between byte or structure baselines and capability-bounda
 
 The environment was checked on Kali Linux rolling on 17 December 2026. Key tools are `wasm-tools 1.239.0`, WABT `wasm2wat` and `wasm-objdump 1.0.42`, local `wasm-decompile 1.0.41`, Binaryen `133`, Wasmtime `48.0.11`, Wasmer `7.6.0`, WasmEdge `0.17.1`, Node.js `26.13.1`, Docker `28.5.2`, Python `3.14.10`, and scikit-learn `1.9.1`. WABT 1.0.42 removed `wasm-decompile`, so version 1.0.41 is retained locally and the difference will be logged.
 
-The toolchain is sufficient for a first prototype. The main gap is not tool availability but the lack of a reusable instrumented host schema and reliable labels for diverse malicious WASM behaviors.
+The toolchain is sufficient for a first prototype. The real constraint is the absence of a reusable instrumented host schema and reliable labels for diverse malicious WASM behaviors. Time is better spent on the harness and schema than on further tool installation.
 
 ## 5. Dataset Plan
 
-The dataset will be small, clean, and lineage-aware.
+The dataset will be compact, lineage-aware, and documented. These choices follow directly from the dataset audit: public counts overstate diversity, and raw mutation counts cannot be treated as independent evidence.
 
 - **Benign real modules.** WasmBench is the primary source. Its filtered release has 8,461 unique binaries with metadata. The repository's own programs are MIT licensed, but collected binaries are redistributed only for research purposes. Per-sample terms must be checked.
 - **Malicious and suspicious modules.** Candidates include the WasmMal repository associated with WasmGuard and published SWAMPED samples. WasmMal reports 7,512 benign and 7,512 malicious files, but the malicious class derives from 62 original samples plus 7,450 `wasm-mutate` variants. SWAMPED reports 43 cryptojacker samples and 31 real-world malware binaries. Raw file counts will not be used as independent sample counts.
@@ -62,7 +66,7 @@ The evaluation freezes label rules, feature schema, splits, and metrics before e
 
 Primary metrics are precision, recall, F1-score, false positive rate, and confusion matrices. Accuracy is context only. Operational metrics are static coverage, dynamic coverage, event coverage for synthetic controls, host-unknown rate, and analysis time per sample. Preprocessing is fitted on training folds only, and all variants from the same lineage remain in the same fold.
 
-The baselines are B0 signature and API list, B1 byte and structure features, B2 static capability features, B3 dynamic boundary features, and B4 hybrid capability features. Real and synthetic results are reported separately. A negative result remains useful if the pipeline is reproducible, metrics are complete, and limits are explicit.
+The baselines are B0 signature and API list, B1 static byte and structure, B2 static capability, B3 dynamic boundary, and B4 hybrid capability boundary. Real and synthetic results are reported separately. A negative result remains useful if the pipeline is reproducible, metrics are complete, and limits are explicit.
 
 ## 7. Expected Contribution
 
@@ -71,7 +75,7 @@ The baselines are B0 signature and API list, B1 byte and structure features, B2 
 3. A lineage-aware evaluation protocol that separates real evidence, benign-sensitive controls, and inert synthetic controls.
 4. An ablation that shows whether static declarations, dynamic use, or their combination add signal over byte-level baselines.
 
-The novelty is the boundary-centered comparison under honest dataset and safety constraints, not the largest detector or the highest reported accuracy.
+I would present the novelty as the boundary-centered comparison under honest dataset and safety constraints. Scale and peak accuracy are not the contribution. The artifacts and the protocol can be inspected by other researchers.
 
 ## 8. Risks and Fallback
 
@@ -83,7 +87,7 @@ If these gates fail, the fallback is macOS Mach-O malware triage, which is more 
 
 | Week | Work | Output |
 |---|---|---|
-| 1 | Freeze scope, schema, and safety policy; run a tooling spike on five benign and five synthetic or published samples | Validation results, static feature sample, dynamic trace sample, gate 1 |
+| 1 | Confirm the WASI-first scope, schema, and safety policy; run a tooling spike on five benign and five synthetic or published samples | Validation results, static feature sample, dynamic trace sample, gate 1 |
 | 2 | Assemble the lineage-aware dataset and manifest; finalize host wrappers and sandbox limits | Dataset manifest, license notes, lineage map, gate 2 |
 | 3 | Run extraction and baseline models under grouped folds; compute metrics and coverage | Confusion matrices, metric tables, timing and coverage report |
 | 4 | Interpret results, document limits, and issue the recommendation | Final feasibility report and go or no-go decision |
