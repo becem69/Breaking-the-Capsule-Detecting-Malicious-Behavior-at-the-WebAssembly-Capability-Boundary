@@ -1,0 +1,72 @@
+{
+  "SYN-BEN-001": {
+    "imports": []
+  },
+  "SYN-FILE-001": {
+    "imports": ["lab.canary_read", "lab.log_event"],
+    "payload_contains": {
+      "lab.log_event": "CANARY-DUMMY-DAT"
+    }
+  },
+  "SYN-EXFIL-001": {
+    "imports": ["lab.mock_send", "lab.log_event"],
+    "payload_contains": {
+      "lab.mock_send": "INERT_PAYLOAD"
+    }
+  },
+  "SYN-MINER-001": {
+    "imports": [
+      "lab.work_tick", "lab.work_tick", "lab.work_tick", "lab.work_tick",
+      "lab.work_tick", "lab.work_tick", "lab.work_tick", "lab.work_tick",
+      "lab.work_tick", "lab.work_tick"
+    ]
+  },
+  "SYN-STAGE-001": {
+    "imports": ["lab.emit_marker"],
+    "payload_contains": {
+      "lab.emit_marker": "STAGE_OK"
+    }
+  },
+  "SYN-CAPCOMB-001": {
+    "imports": ["lab.canary_read", "lab.mock_send", "lab.log_event"],
+    "payload_contains": {
+      "lab.mock_send": "CANARY-DUMMY"
+    }
+  },
+  "SYN-CRYPTO-001": {
+    "imports": ["lab.hash_step"],
+    "payload_contains": {
+      "lab.hash_step": "HASH_OK"
+    }
+  },
+  "SYN-OBF-001": {
+    "imports": ["lab.emit_marker"],
+    "payload_contains": {
+      "lab.emit_marker": "STAGE_OK"
+    }
+  },
+  "SYN-NETIOC-001": {
+    "imports": ["lab.mock_connect"],
+    "payload_contains": {
+      "lab.mock_connect": "192.0.2.44"
+    }
+  },
+  "SYN-NETIOC-002": {
+    "imports": ["lab.mock_connect"],
+    "payload_contains": {
+      "lab.mock_connect": "192.0.2.44"
+    }
+  },
+  "SYN-OBFIOC-001": {
+    "imports": ["lab.mock_connect"],
+    "payload_contains": {
+      "lab.mock_connect": "192.0.2.44"
+    }
+  },
+  "SYN-PRIVIOC-001": {
+    "imports": ["lab.mock_connect"],
+    "payload_contains": {
+      "lab.mock_connect": "192.168.0.0"
+    }
+  }
+}

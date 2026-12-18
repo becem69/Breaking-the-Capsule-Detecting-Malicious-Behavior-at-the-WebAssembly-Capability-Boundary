@@ -1,0 +1,13 @@
+sample_id,ground_truth_class,predicted_class,score,matched,reason
+SYN-BEN-001,benign,benign,0,True,no suspicious boundary evidence
+SYN-FILE-001,suspicious,suspicious,2,True,file probe capability used
+SYN-EXFIL-001,suspicious,suspicious,2,True,mocked send capability used
+SYN-MINER-001,suspicious,suspicious,2,True,repeated compute-loop calls
+SYN-STAGE-001,suspicious,suspicious,2,True,marker emitted after embedded data
+SYN-CAPCOMB-001,suspicious,suspicious,7,True,file read followed by send; mocked send capability used; file probe capability used
+SYN-CRYPTO-001,benign_sensitive,benign_sensitive,0,True,hash capability without external transfer
+SYN-OBF-001,suspicious,suspicious,2,True,marker emitted after embedded data
+SYN-NETIOC-001,suspicious,suspicious,2,True,mocked connect endpoint supplied
+SYN-NETIOC-002,suspicious,suspicious,2,True,mocked connect endpoint supplied
+SYN-OBFIOC-001,suspicious,suspicious,2,True,mocked connect endpoint supplied
+SYN-PRIVIOC-001,suspicious,suspicious,2,True,mocked connect endpoint supplied

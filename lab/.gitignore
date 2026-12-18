@@ -1,0 +1,4 @@
+out/*.wasm
+out/hashes.txt
+traces/*.json
+__pycache__/

@@ -209,6 +209,40 @@ Create `notes/feasibility-note.md` (1-2 pages max) with this structure:
 - [x] Draft the 1-page feasibility note for Dr. Haifa.
 - [ ] Decide go/no-go: continue with WASM, or fallback to Mach-O triage.
 
+## Practical lab exercises (inert synthetic)
+
+The `lab/` directory contains **12 inert WASM exercises**. They are synthetic controls for the capability-boundary method, not operational malware. All 12 build with `wat2wasm`, validate with `wasm-tools`, run in the instrumented host, and match their expected boundary traces. The rule baseline matches 12/12 synthetic controls.
+
+Breakdown by normalized label:
+
+- `synthetic_inert_benign`: 1
+- `benign_sensitive_control`: 1
+- `synthetic_inert_suspicious`: 7
+- `synthetic_variant`: 3
+
+Exercise list:
+
+1. `SYN-BEN-001`: benign arithmetic control.
+2. `SYN-FILE-001`: canary file probe with logged output.
+3. `SYN-EXFIL-001`: mocked send with inert payload.
+4. `SYN-MINER-001`: bounded compute loop.
+5. `SYN-STAGE-001`: staged harmless marker.
+6. `SYN-CAPCOMB-001`: file probe followed by mocked send.
+7. `SYN-CRYPTO-001`: benign-sensitive hash routine.
+8. `SYN-OBF-001`: structural variant of staging behavior.
+9. `SYN-NETIOC-001`: encoded documentation-range endpoint with mocked connect.
+10. `SYN-NETIOC-002`: structural variant of the encoded endpoint.
+11. `SYN-OBFIOC-001`: layered encoded endpoint with split data segments.
+12. `SYN-PRIVIOC-001`: encoded private-range example string with mocked connect.
+
+Three practical demo workflows are included:
+
+- `lab/intro_demo.sh`: five-step beginner walkthrough using one module.
+- `lab/detect.py`: rule-based detection over extracted capability features.
+- `lab/recover_ioc.py`: static recovery of encoded endpoint indicators.
+
+No real C2, exfiltration, mining, persistence, credential theft, or uncontrolled file or network access is present. Every host callback is a mock that writes only to a local trace. See `lab/README.md` and `lab/DETECTION.md` for details and limits.
+
 ## Working rule
 
 When a finding is confirmed (tool behavior, dataset source, metric result, limitation), record it in the KB as well (`kb add ...`) so it is not lost.
