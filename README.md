@@ -204,10 +204,10 @@ Create `notes/feasibility-note.md` (1-2 pages max) with this structure:
 ## Immediate next actions (this week)
 
 - [x] Create `research/notes/` and the 5 note files listed above.
-- [ ] Read 5-10 core papers/resources on WASM malware/security and summarize gaps.
+- [x] Read 5-10 core papers/resources on WASM malware/security and summarize gaps. The core sources and gap statement are in `notes/01-problem-and-literature.md`; the decision summary is in `notes/06-go-no-go.md`.
 - [x] Run a tooling spike: pick one benign WASM and one test WASM, extract imports/exports/memory and log host/WASI calls. The benign sample is `BEN-WABT-001`, a pinned WABT 1.0.42 Dhrystone WASI binary; the test samples are the 12 inert lab modules. See `spike/real-benign/`.
 - [x] Draft the 1-page feasibility note for Dr. Haifa.
-- [ ] Decide go/no-go: continue with WASM, or fallback to Mach-O triage.
+- [x] Decide go/no-go: continue with WASM, or fallback to Mach-O triage. Decision: conditional GO for a scoped WASI-first feasibility study; see `notes/06-go-no-go.md` for evidence, required conditions, and no-go triggers.
 
 ## Practical lab exercises (inert synthetic)
 
