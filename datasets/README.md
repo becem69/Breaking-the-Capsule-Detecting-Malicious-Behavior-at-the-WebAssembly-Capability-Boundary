@@ -2,12 +2,13 @@
 
 `manifest.csv` is the lineage-aware dataset manifest for the v1 feasibility study. It follows the schema defined in `notes/04-datasets.md`.
 
-Current status: 16 samples, all with recorded hashes and provenance.
+Current status: 22 samples, all with recorded hashes and provenance.
 
 - 12 inert synthetic lab samples from `lab/manifest.csv` (7 suspicious synthetic, 1 benign synthetic, 1 benign-sensitive control, 3 synthetic variants). All were built, validated, traced with mocked host callbacks, and matched by the rule baseline.
 - 4 real benign samples. `BEN-WABT-001` is a pinned WABT 1.0.42 Dhrystone WASI binary with static extraction and mocked WASI boundary tracing completed. `BEN-WTS-001`, `BEN-ONIG-001`, and `BEN-TSPY-001` are provenance-clean packaged modules with static extraction completed and dynamic tracing pending because they need project-specific host wiring.
+- 6 real suspicious samples from a pinned SWAMPED commit in `datasets/suspicious_real/`. All are original cryptojacker or WasmBench-Malware binaries with no perturbed variants selected. SHA-256 checks and static extraction passed; no execution was performed. See `datasets/suspicious_real/README.md`.
 
-Safety: no live C2, no real exfiltration, no mining pool/wallet, no persistence, no credential theft, and no uncontrolled file or network access. Synthetic samples use mocked `lab.*` imports; the real WASI spike uses mocked WASI preview1 callbacks.
+Safety: no live C2, no real exfiltration, no mining pool/wallet, no persistence, no credential theft, and no uncontrolled file or network access. Synthetic samples use mocked `lab.*` imports; the real WASI spike uses mocked WASI preview1 callbacks. Real suspicious samples were processed statically only and were not executed.
 
 Suspicious/malicious candidates (metadata only, no downloads, no execution): see `datasets/real_suspicious_candidates.md` and `datasets/candidates.csv`. WasmMal mutated files must not be counted as independent samples; only original lineages may be selected.
 

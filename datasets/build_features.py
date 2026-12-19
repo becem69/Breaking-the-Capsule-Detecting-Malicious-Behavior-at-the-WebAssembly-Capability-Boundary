@@ -33,6 +33,8 @@ def group_for(label: str) -> str:
         return "synthetic"
     if label == "benign_sensitive_control":
         return "control"
+    if label == "suspicious_real":
+        return "suspicious_real"
     return "real_benign"
 
 
@@ -56,6 +58,14 @@ def load_real_benign_static() -> dict[str, dict]:
     return result
 
 
+def load_suspicious_static() -> dict[str, dict]:
+    result = {}
+    for path in (root / "suspicious_real").glob("*.static.json"):
+        static = json.loads(path.read_text())
+        result[static["sample_id"]] = static
+    return result
+
+
 def main() -> int:
     manifest_path = root / "manifest.csv"
     with manifest_path.open(newline="", encoding="utf-8") as handle:
@@ -64,6 +74,7 @@ def main() -> int:
     lab_features = load_lab_features()
     spike = load_spike()
     benign_static = load_real_benign_static()
+    suspicious_static = load_suspicious_static()
 
     rows = []
     for sample in samples:
@@ -143,6 +154,17 @@ def main() -> int:
             validation = True
             counts = static["sections"]
             static_imports = list(static["imports"])
+            static_exports = list(static["exports"])
+            record.update({"dynamic_available": "no"})
+        elif sample_id in suspicious_static:
+            static = suspicious_static[sample_id]
+            module_path = f"datasets/suspicious_real/{static['module']}"
+            path = repo / module_path
+            actual_hash = sha256_file(path)
+            size = path.stat().st_size
+            validation = static["validation"]["passed"]
+            counts = static["sections"]
+            static_imports = [f"{i['module']}.{i['name']}" for i in static["imports"]]
             static_exports = list(static["exports"])
             record.update({"dynamic_available": "no"})
         else:

@@ -1,0 +1,167 @@
+{
+  "sample_id": "MAL-SWAMPED-CJ-002",
+  "module": "Cryptojackers_43_1040bab3.wasm",
+  "sha256": "1040bab3e481385fa4194bc41110f40ae6880b797b653218cdcd2320c3250604",
+  "size_bytes": 103520,
+  "validation": {
+    "passed": true,
+    "stdout": "",
+    "stderr": ""
+  },
+  "sections": {
+    "import": 24,
+    "function": 62,
+    "memory": 0,
+    "export": 24,
+    "data": 10
+  },
+  "types": {
+    "0": "(i32, i32, i32) -> nil",
+    "1": "(i32, i32, i32) -> i32",
+    "2": "(i32) -> i32",
+    "3": "(i32, i32) -> nil",
+    "4": "(i32) -> nil",
+    "5": "() -> i32",
+    "6": "(i32, i32) -> i32",
+    "7": "() -> nil",
+    "8": "(i32, i32, i32, i32, i32, i32, i32, i32, i32) -> nil",
+    "9": "(i32, i32, i32, i32) -> nil",
+    "10": "(i32, i32, i64) -> nil",
+    "11": "(i32, i64, i32) -> nil",
+    "12": "(i32, i32, i64, i32) -> i32",
+    "13": "(i32, i32, i32, i32) -> i32"
+  },
+  "imports": [
+    {
+      "module": "env",
+      "name": "abort",
+      "signature_index": 4,
+      "signature": "(i32) -> nil"
+    },
+    {
+      "module": "env",
+      "name": "enlargeMemory",
+      "signature_index": 5,
+      "signature": "() -> i32"
+    },
+    {
+      "module": "env",
+      "name": "getTotalMemory",
+      "signature_index": 5,
+      "signature": "() -> i32"
+    },
+    {
+      "module": "env",
+      "name": "abortOnCannotGrowMemory",
+      "signature_index": 5,
+      "signature": "() -> i32"
+    },
+    {
+      "module": "env",
+      "name": "___unlock",
+      "signature_index": 4,
+      "signature": "(i32) -> nil"
+    },
+    {
+      "module": "env",
+      "name": "___lock",
+      "signature_index": 4,
+      "signature": "(i32) -> nil"
+    },
+    {
+      "module": "env",
+      "name": "___syscall6",
+      "signature_index": 6,
+      "signature": "(i32, i32) -> i32"
+    },
+    {
+      "module": "env",
+      "name": "___setErrNo",
+      "signature_index": 4,
+      "signature": "(i32) -> nil"
+    },
+    {
+      "module": "env",
+      "name": "_abort",
+      "signature_index": 7,
+      "signature": "() -> nil"
+    },
+    {
+      "module": "env",
+      "name": "_share_found",
+      "signature_index": 8,
+      "signature": "(i32, i32, i32, i32, i32, i32, i32, i32, i32) -> nil"
+    },
+    {
+      "module": "env",
+      "name": "_oaes_get_seed",
+      "signature_index": 5,
+      "signature": "() -> i32"
+    },
+    {
+      "module": "env",
+      "name": "_emscripten_memcpy_big",
+      "signature_index": 1,
+      "signature": "(i32, i32, i32) -> i32"
+    },
+    {
+      "module": "env",
+      "name": "___syscall54",
+      "signature_index": 6,
+      "signature": "(i32, i32) -> i32"
+    },
+    {
+      "module": "env",
+      "name": "_get_blob",
+      "signature_index": 2,
+      "signature": "(i32) -> i32"
+    },
+    {
+      "module": "env",
+      "name": "___syscall140",
+      "signature_index": 6,
+      "signature": "(i32, i32) -> i32"
+    },
+    {
+      "module": "env",
+      "name": "___assert_fail",
+      "signature_index": 9,
+      "signature": "(i32, i32, i32, i32) -> nil"
+    },
+    {
+      "module": "env",
+      "name": "___syscall146",
+      "signature_index": 6,
+      "signature": "(i32, i32) -> i32"
+    }
+  ],
+  "exports": [
+    "_setWork",
+    "stackSave",
+    "_memset",
+    "setThrew",
+    "dynCall_viii",
+    "_fflush",
+    "_work",
+    "_sbrk",
+    "_memcpy",
+    "stackAlloc",
+    "_stop",
+    "getTempRet0",
+    "setTempRet0",
+    "dynCall_iiii",
+    "_emscripten_get_global_libc",
+    "_processOneNonce",
+    "dynCall_ii",
+    "___errno_location",
+    "_free",
+    "runPostSets",
+    "establishStackSpace",
+    "_memmove",
+    "stackRestore",
+    "_malloc"
+  ],
+  "memory_initial_pages": [
+    256
+  ]
+}

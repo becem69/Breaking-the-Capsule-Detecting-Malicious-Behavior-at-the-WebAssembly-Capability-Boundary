@@ -40,6 +40,7 @@ The reviewed work does not provide a reproducible, lineage-aware evaluation of W
 4. **Inert lab works end to end.** The `lab/` corpus contains 12 inert synthetic modules; build, validation, mocked execution, trace matching, and rule-baseline detection pass (12/12), including Docker `--network none`.
 5. **Real benign WASI spike works.** `spike/real-benign/` validates and traces `BEN-WABT-001` (WABT 1.0.42 Dhrystone, pinned, SHA-256 recorded). Static extraction found 8 declared WASI imports, 2 exports, 1 memory, 64 functions, and 2 data segments. A mocked Wasmtime host recorded 26 boundary calls from 5 observed imports with no binary modification and no real host side effects. The declared-vs-observed gap supports the hybrid design.
 6. **Safety model is enforceable.** Mocked imports, no-network Docker, fuel limits, and wall-clock timeouts are demonstrated.
+7. **Lineage-aware real subset acquired (2026-12-19 addendum).** Six original binaries were selected from a pinned SWAMPED commit: three cryptojackers and three WasmBench-Malware samples. No perturbed variants were selected. All six passed SHA-256 checks and `wasm-tools validate`, and static capability extraction is complete. They are browser/Emscripten-style modules with `env` imports, so dynamic tracing is pending a dedicated mocked host. This partially satisfies the real-sample condition; the GO remains conditional on safe dynamic coverage and honest static-only reporting where that host is unavailable. See `datasets/suspicious_real/README.md`.
 
 ## Conditions required to keep the GO
 

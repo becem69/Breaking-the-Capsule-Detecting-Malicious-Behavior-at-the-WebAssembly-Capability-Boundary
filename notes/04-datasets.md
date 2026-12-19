@@ -290,6 +290,8 @@ Hashes are marked as pending until samples are actually collected or built. Buil
 
 This table is an acquisition plan, not a claim that samples are already present.
 
+As of 2026-12-19, six real suspicious rows have been added to `datasets/manifest.csv` from a pinned SWAMPED commit: `MAL-SWAMPED-CJ-001` to `MAL-SWAMPED-CJ-003` and `MAL-SWAMPED-GM-001` to `MAL-SWAMPED-GM-003`. They are original binaries, not perturbed variants, and are static-only pending a mocked Emscripten host. Their provenance is documented in `datasets/suspicious_real/README.md`.
+
 ## 8. Minimum Viable Dataset Size
 
 ### 8.1 Minimum for a First Experiment
