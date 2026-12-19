@@ -179,25 +179,25 @@ WASM encapsulation makes internal malicious logic harder to inspect, but it does
 
 [3] Bytecode Alliance. "WASI Documentation." https://wasi.dev/
 
-[4] Konoth, R. K., et al. "Minesweeper: An In-depth Look into Drive-by Cryptocurrency Mining and Its Defense." CCS, 2018.
+[4] Konoth, R. K., et al. "Minesweeper: An In-depth Look into Drive-by Cryptocurrency Mining and Its Defense." CCS, 2018. https://doi.org/10.1145/3243734.3243858
 
-[5] Romano, A., Zheng, Y., and Wang, W. "MinerRay: Semantics-Aware Analysis for Ever-Evolving Cryptojacking Detection." ASE, 2020.
+[5] Romano, A., Zheng, Y., and Wang, W. "MinerRay: Semantics-Aware Analysis for Ever-Evolving Cryptojacking Detection." ASE, 2020. https://doi.org/10.1145/3324884.3416580
 
 [6] Naseem, F., Aris, A., Babun, L., Tekiner, E., and Uluagac, A. S. "MINOS: A Lightweight Real-Time Cryptojacking Detection System." NDSS, 2021. https://doi.org/10.14722/ndss.2021.24444
 
-[7] Wang, W., et al. "SEISMIC: SEcure In-lined Script Monitors for Interrupting Cryptojacks." ESORICS, 2018.
+[7] Wang, W., et al. "SEISMIC: SEcure In-lined Script Monitors for Interrupting Cryptojacks." ESORICS, 2018. https://doi.org/10.1007/978-3-319-98989-1_7
 
-[8] Rodriguez, J. D. P., and Posegga, J. "RAPID: Resource and API-Based Detection Against In-Browser Miners." ACSAC, 2018.
+[8] Rodriguez, J. D. P., and Posegga, J. "RAPID: Resource and API-Based Detection Against In-Browser Miners." ACSAC, 2018. https://doi.org/10.1145/3274694.3274735
 
-[9] Kharraz, A., et al. "Outguard: Detecting In-Browser Covert Cryptocurrency Mining in the Wild." WWW, 2019.
+[9] Kharraz, A., et al. "Outguard: Detecting In-Browser Covert Cryptocurrency Mining in the Wild." WWW, 2019. https://doi.org/10.1145/3308558.3313665
 
-[10] Bian, W., et al. "MineThrottle: Defending against Wasm In-Browser Cryptojacking." WWW, 2020.
+[10] Bian, W., et al. "MineThrottle: Defending against Wasm In-Browser Cryptojacking." WWW, 2020. https://doi.org/10.1145/3366423.3380085
 
 [11] Kelton, C., et al. "Browser-Based Deep Behavioral Detection of Web Cryptomining with CoinSpy." MADWeb 2020, co-located with NDSS. https://doi.org/10.14722/madweb.2020.23002
 
-[12] Sun, Y., et al. "WasmGuard: Enhancing Web Security through Robust Raw-Binary Detection of WebAssembly Malware." WWW, 2025. Dataset: https://github.com/Yuxia-Sun/WasmMal
+[12] Sun, Y., et al. "WasmGuard: Enhancing Web Security through Robust Raw-Binary Detection of WebAssembly Malware." WWW, 2025. Paper: https://doi.org/10.1145/3696410.3714696 Dataset: https://github.com/Yuxia-Sun/WasmMal
 
-[13] Kim, T., Oh, S., Lee, K., Wang, W., Kwon, Y., Hong, S., and Kim, H. "When Does Wasm Malware Detection Fail? A Systematic Analysis of Their Robustness to Evasion." ASE, 2025. https://conf.researchr.org/details/ase-2025/ase-2025-papers/241/When-Does-Wasm-Malware-Detection-Fail-A-Systematic-Analysis-of-Their-Robustness-to-Evasion
+[13] Kim, T., Oh, S., Lee, K., Wang, W., Kwon, Y., Hong, S., and Kim, H. "When Does Wasm Malware Detection Fail? A Systematic Analysis of Their Robustness to Evasion." ASE, 2025. https://doi.org/10.1109/ASE63991.2025.00243
 
 [14] Xia, Y., et al. "Static Semantics Reconstruction for Enhancing JavaScript-WebAssembly Multilingual Malware Detection." ESORICS, 2023. https://arxiv.org/abs/2310.17304
 
