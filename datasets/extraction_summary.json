@@ -1,0 +1,11 @@
+{
+  "rows": 16,
+  "groups": {
+    "synthetic": 11,
+    "control": 1,
+    "real_benign": 4
+  },
+  "dynamic_available": 13,
+  "hash_matches": 16,
+  "validation_passed": 16
+}

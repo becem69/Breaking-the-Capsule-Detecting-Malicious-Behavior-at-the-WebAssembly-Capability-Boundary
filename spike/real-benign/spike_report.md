@@ -48,7 +48,7 @@ Exports are `memory` and `_start`. There is no socket import, path operation, ra
 
 ## 4. Dynamic result
 
-The successful run used 10,000,000,000 fuel units, a 10-second wall-clock limit, and a synthetic clock step of 1,000,000,000 ns per call. The run completed with status `ok`, 26 boundary events, and 1,621,513,816 fuel units remaining. Elapsed host time was about 445 ms.
+The successful run used 10,000,000,000 fuel units, a 10-second wall-clock limit, and a synthetic clock step of 1,000,000,000 ns per call. The run completed with status `ok`, 26 boundary events, and 1,621,513,816 fuel units remaining. Wall-clock timing was observed during calibration but is intentionally omitted from the committed trace so repeated runs are byte-identical.
 
 | Observed import | Calls | Category |
 |---|---:|---|
@@ -80,4 +80,4 @@ The lab detector rules are tuned to the synthetic `lab.*` imports and were not a
 
 The pipeline works on a real benign WASI binary. Validation, static extraction, structured dynamic tracing, and capability mapping all succeeded without modifying the sample or allowing real host effects. The strongest methodological result is the observed gap between eight declared imports and five exercised imports, which supports the hybrid design.
 
-This is a conditional GO for a scoped feasibility study. The remaining conditions are a lineage-aware malicious sample set, a larger benign sample pool with per-sample provenance, and completion of the literature review. The formal go or no-go decision in the README remains open until those inputs are available.
+This is a conditional GO for a scoped feasibility study. The remaining conditions are a lineage-aware malicious sample set, a larger benign sample pool with per-sample provenance, and completion of the literature review. The README records this as a conditional GO; a full GO without those inputs is not claimed.

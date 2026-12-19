@@ -11,7 +11,6 @@ import hashlib
 import json
 import signal
 import struct
-import time
 from pathlib import Path
 
 import wasmtime
@@ -205,7 +204,6 @@ def main() -> int:
         "events": events,
     }
 
-    started = time.monotonic()
     previous_handler = signal.getsignal(signal.SIGALRM)
     signal.signal(signal.SIGALRM, on_timeout)
     try:
@@ -227,7 +225,6 @@ def main() -> int:
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, previous_handler)
-        trace["elapsed_ms"] = round((time.monotonic() - started) * 1000, 3)
         trace["fuel_remaining"] = store.get_fuel()
 
     args.trace.parent.mkdir(parents=True, exist_ok=True)

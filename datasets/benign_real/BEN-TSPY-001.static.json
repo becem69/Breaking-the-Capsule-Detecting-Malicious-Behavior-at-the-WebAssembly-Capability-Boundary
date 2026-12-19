@@ -1,0 +1,35 @@
+{
+  "sample_id": "BEN-TSPY-001",
+  "file": "BEN-TSPY-001.tree-sitter-python.wasm",
+  "sha256": "4df477b5ccbddb0a2dfc151309ba564bab19f4310e8031f782b07e99ed0a8090",
+  "size_bytes": 455428,
+  "sections": {
+    "import": 9,
+    "function": 11,
+    "memory": 0,
+    "export": 3,
+    "data": 1
+  },
+  "imports": [
+    "env.realloc",
+    "env.malloc",
+    "env.memcpy",
+    "env.free",
+    "env.calloc",
+    "env.__memory_base",
+    "env.__table_base",
+    "env.memory",
+    "env.__indirect_function_table"
+  ],
+  "import_kinds": [
+    "func",
+    "global",
+    "memory",
+    "table"
+  ],
+  "exports": [
+    "__wasm_call_ctors",
+    "__wasm_apply_data_relocs",
+    "tree_sitter_python"
+  ]
+}

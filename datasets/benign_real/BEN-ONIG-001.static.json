@@ -1,0 +1,39 @@
+{
+  "sample_id": "BEN-ONIG-001",
+  "file": "BEN-ONIG-001.onig.wasm",
+  "sha256": "fd885c2d12e5951e59d761ebd4a006e06254b1491fd6f530c92b69fb4d8d77d9",
+  "size_bytes": 466610,
+  "sections": {
+    "import": 4,
+    "function": 209,
+    "memory": 1,
+    "export": 15,
+    "data": 167
+  },
+  "imports": [
+    "env.emscripten_memcpy_big",
+    "env.emscripten_get_now",
+    "wasi_snapshot_preview1.fd_write",
+    "env.emscripten_resize_heap"
+  ],
+  "import_kinds": [
+    "func"
+  ],
+  "exports": [
+    "memory",
+    "__wasm_call_ctors",
+    "__indirect_function_table",
+    "__errno_location",
+    "omalloc",
+    "ofree",
+    "getLastOnigError",
+    "createOnigScanner",
+    "freeOnigScanner",
+    "findNextOnigScannerMatch",
+    "findNextOnigScannerMatchDbg",
+    "stackSave",
+    "stackRestore",
+    "stackAlloc",
+    "dynCall_jiji"
+  ]
+}
