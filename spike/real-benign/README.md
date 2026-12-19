@@ -68,4 +68,4 @@ See `spike_report.md` for interpretation and limits.
 
 ## Verdict
 
-The tooling spike supports a conditional GO for the scoped feasibility study. Static extraction and mocked dynamic tracing both work on a real WASI binary without modifying it. The formal go or no-go decision remains open because it also depends on the literature review and on access to a lineage-aware malicious sample set.
+The tooling spike supports a conditional GO for the scoped feasibility study. Static extraction and mocked dynamic tracing both work on a real WASI binary without modifying it. The README and `notes/06-go-no-go.md` record the decision as conditional because full GO still depends on access to a lineage-aware malicious sample set.

@@ -247,7 +247,7 @@ No real C2, exfiltration, mining, persistence, credential theft, or uncontrolled
 
 `spike/real-benign/` applies the same boundary pipeline to a real, versioned WASI binary: the Dhrystone benchmark from WABT 1.0.42, labeled `BEN-WABT-001`. The binary validates and exposes 8 declared WASI imports, 2 exports (`memory` and `_start`), 1 memory with 2 initial pages, 64 defined functions, and 2 data segments. A mocked WASI preview1 host traced 26 boundary calls from 5 observed imports without modifying the binary or allowing real file, network, or process effects.
 
-The gap between 8 declared and 5 exercised imports supports the hybrid static and dynamic design. The spike also showed that lab fuel settings do not transfer to a real benchmark: the successful run used 10 billion fuel units, a 10-second wall-clock cap, and a synthetic 1-second clock step. The formal go or no-go decision remains open because it also depends on the literature review and on access to a lineage-aware malicious sample set. See `spike/real-benign/README.md` and `spike/real-benign/spike_report.md`.
+The gap between 8 declared and 5 exercised imports supports the hybrid static and dynamic design. The spike also showed that lab fuel settings do not transfer to a real benchmark: the successful run used 10 billion fuel units, a 10-second wall-clock cap, and a synthetic 1-second clock step. The literature review is complete and the recorded decision is a conditional GO for a scoped WASI-first feasibility study; full GO still depends on access to a lineage-aware malicious sample set. See `notes/06-go-no-go.md`, `spike/real-benign/README.md`, and `spike/real-benign/spike_report.md`.
 
 ## Working rule
 
