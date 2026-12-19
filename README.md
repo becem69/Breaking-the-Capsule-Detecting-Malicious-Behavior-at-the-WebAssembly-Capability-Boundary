@@ -205,7 +205,7 @@ Create `notes/feasibility-note.md` (1-2 pages max) with this structure:
 
 - [x] Create `research/notes/` and the 5 note files listed above.
 - [ ] Read 5-10 core papers/resources on WASM malware/security and summarize gaps.
-- [ ] Run a tooling spike: pick one benign WASM and one test WASM, extract imports/exports/memory and log host/WASI calls.
+- [x] Run a tooling spike: pick one benign WASM and one test WASM, extract imports/exports/memory and log host/WASI calls. The benign sample is `BEN-WABT-001`, a pinned WABT 1.0.42 Dhrystone WASI binary; the test samples are the 12 inert lab modules. See `spike/real-benign/`.
 - [x] Draft the 1-page feasibility note for Dr. Haifa.
 - [ ] Decide go/no-go: continue with WASM, or fallback to Mach-O triage.
 
@@ -242,6 +242,12 @@ Three practical demo workflows are included:
 - `lab/recover_ioc.py`: static recovery of encoded endpoint indicators.
 
 No real C2, exfiltration, mining, persistence, credential theft, or uncontrolled file or network access is present. Every host callback is a mock that writes only to a local trace. See `lab/README.md` and `lab/DETECTION.md` for details and limits.
+
+## Real benign tooling spike
+
+`spike/real-benign/` applies the same boundary pipeline to a real, versioned WASI binary: the Dhrystone benchmark from WABT 1.0.42, labeled `BEN-WABT-001`. The binary validates and exposes 8 declared WASI imports, 2 exports (`memory` and `_start`), 1 memory with 2 initial pages, 64 defined functions, and 2 data segments. A mocked WASI preview1 host traced 26 boundary calls from 5 observed imports without modifying the binary or allowing real file, network, or process effects.
+
+The gap between 8 declared and 5 exercised imports supports the hybrid static and dynamic design. The spike also showed that lab fuel settings do not transfer to a real benchmark: the successful run used 10 billion fuel units, a 10-second wall-clock cap, and a synthetic 1-second clock step. The formal go or no-go decision remains open because it also depends on the literature review and on access to a lineage-aware malicious sample set. See `spike/real-benign/README.md` and `spike/real-benign/spike_report.md`.
 
 ## Working rule
 

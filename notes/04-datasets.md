@@ -60,6 +60,8 @@ A second benign pool can be built from open-source projects that publish WASM ar
 
 Each module must have a clear source URL, license, build command, and hash. If the binary is downloaded from a release, the release page must be recorded.
 
+One such sample has already been pinned for the tooling spike. `BEN-WABT-001` is the Dhrystone benchmark WASM from WebAssembly/wabt 1.0.42, downloaded from the pinned tag, recorded in `spike/real-benign/manifest.csv`, and traced with a mocked WASI host. The result is a small but concrete benign real-world anchor for the pipeline.
+
 ### 3.3 Locally built benign controls
 
 Locally built benign modules are useful because they provide clean ground truth and controlled capability sets. They can be written in WAT and compiled with `wat2wasm` or `wasm-as`, or compiled from source where a suitable toolchain is available.

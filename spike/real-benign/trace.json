@@ -1,0 +1,324 @@
+{
+  "sample_id": "BEN-WABT-001",
+  "module": "dhrystone.wasm",
+  "sha256": "bd2c1d020feb80203218b323124497fbac7317b73edd97e70d629a382f180b5b",
+  "module_modified": false,
+  "host_type": "mocked_wasi_preview1",
+  "fuel_limit": 10000000000,
+  "timeout_seconds": 10.0,
+  "clock_step_ns": 1000000000,
+  "status": "ok",
+  "exit_code": null,
+  "error": null,
+  "events": [
+    {
+      "seq": 1,
+      "import": "wasi_snapshot_preview1.args_sizes_get",
+      "category": "process_environment",
+      "args": {
+        "argc_ptr": 82008,
+        "size_ptr": 82012
+      },
+      "payload": null
+    },
+    {
+      "seq": 2,
+      "import": "wasi_snapshot_preview1.args_get",
+      "category": "process_environment",
+      "args": {
+        "argv_ptr": 82048,
+        "argv_buf_ptr": 82032
+      },
+      "payload": null
+    },
+    {
+      "seq": 3,
+      "import": "wasi_snapshot_preview1.fd_fdstat_get",
+      "category": "descriptor_metadata",
+      "args": {
+        "fd": 1,
+        "stat_ptr": 81528
+      },
+      "payload": null
+    },
+    {
+      "seq": 4,
+      "import": "wasi_snapshot_preview1.fd_write",
+      "category": "stdout_write",
+      "args": {
+        "fd": 1,
+        "iovs": 81536,
+        "iovs_len": 2,
+        "bytes_reported": 1
+      },
+      "payload": "\n"
+    },
+    {
+      "seq": 5,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000001000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 6,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000002000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 7,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000003000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 8,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000004000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 9,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000005000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 10,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000006000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 11,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000007000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 12,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000008000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 13,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000009000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 14,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000010000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 15,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000011000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 16,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000012000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 17,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000013000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 18,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000014000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 19,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000015000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 20,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000016000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 21,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000017000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 22,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000018000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 23,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000019000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 24,
+      "import": "wasi_snapshot_preview1.clock_time_get",
+      "category": "clock",
+      "args": {
+        "clock_id": 1,
+        "precision": 1,
+        "time_ptr": 81560,
+        "synthetic_time_ns": 1700000020000000000
+      },
+      "payload": null
+    },
+    {
+      "seq": 25,
+      "import": "wasi_snapshot_preview1.fd_write",
+      "category": "stdout_write",
+      "args": {
+        "fd": 1,
+        "iovs": 80448,
+        "iovs_len": 2,
+        "bytes_reported": 1049
+      },
+      "payload": "Dhrystone Benchmark, Version 2.1 (Language: C or C++)\n\n10000 runs 1.000000 seconds \n20000 runs 1.000000 seconds \n40000 runs 1.000000 seconds \n80000 runs 1.000000 seconds \n160000 runs 1.000000 seconds \n320000 runs 1.000000 seconds \n640000 runs 1.000000 seconds \n1280000 runs 1.000000 seconds \n2560000 runs 1.000000 seconds \n5120000 runs 1.000000 seconds \n\nFinal values (* implementation-dependent):\n\nInt_Glob:      O.K.  5  Bool_Glob:     O.K.  1\nCh_1_Glob:     O.K.  A  Ch_2_Glob:     O.K.  B\nArr_1_Glob[8]: O.K."
+    },
+    {
+      "seq": 26,
+      "import": "wasi_snapshot_preview1.fd_write",
+      "category": "stdout_write",
+      "args": {
+        "fd": 1,
+        "iovs": 82000,
+        "iovs_len": 2,
+        "bytes_reported": 199
+      },
+      "payload": "O.K.  DHRYSTONE PROGRAM, 1'ST STRING\nStr_2_Loc:                             O.K.  DHRYSTONE PROGRAM, 2'ND STRING\n\nMeasured time too small to obtain meaningful results\nPlease increase number of runs\n\n"
+    }
+  ],
+  "return_value": null,
+  "elapsed_ms": 476.889,
+  "fuel_remaining": 1621513816
+}

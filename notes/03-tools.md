@@ -155,6 +155,8 @@ For browser WASM, the same principle applies. Before module instantiation, the h
 
 The default Wasmtime, Wasmer, and WasmEdge command line interfaces can run modules. They do not produce a complete trace on their own. A custom embedder or harness is needed to record structured boundary events. This is why the harness is the central implementation task for the practical part of the paper.
 
+The Wasmtime embedder path was verified on a real benign WASI binary during the tooling spike in `spike/real-benign/`. A Python host defined mocked implementations for the eight WASI preview1 imports of the pinned WABT Dhrystone benchmark and recorded 26 boundary calls across five observed imports. The sample was not modified. The run required 10 billion fuel units and a synthetic 1-second clock step. The lab value of 200,000 fuel units is sufficient only for tiny synthetic modules and must not be reused for real binaries.
+
 ### 4.4 Sandboxing
 
 Docker is available and useful for reproducibility. It should be configured with:
