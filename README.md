@@ -211,6 +211,7 @@ Create `notes/feasibility-note.md` (1-2 pages max) with this structure:
 - [x] Decide go/no-go: continue with WASM, or fallback to Mach-O triage. Decision: conditional GO for a scoped WASI-first feasibility study; see `notes/06-go-no-go.md` for evidence, required conditions, and no-go triggers.
 - [x] Draft the feasibility paper from the frozen evidence. See `paper/draft.md`.
 - [x] Expand the paper draft with a reproducibility appendix covering inert sample source, build commands, reverse-engineering commands, mocked hosts, and sandbox startup. See `paper/draft.md`, Appendix A.
+- [x] Restructure the draft as a full manuscript with C-C-C abstract, IMRaD sections, ethics, availability, and the reproducibility appendix. See `paper/draft.md`.
 
 ## Practical lab exercises (inert synthetic)
 
@@ -275,7 +276,7 @@ The traces are not comparable across classes, so E1 B3 and B4 remain uncomputed 
 
 ## Paper draft
 
-`paper/draft.md` is a full feasibility-paper draft grounded in the frozen evaluation and the two spikes. It reports the negative static-capability finding on E1, the inert-only hybrid validation, the coverage numbers, and the non-comparable dynamic gate. Appendix A adds the complete source of the 12 inert modules, per-sample build and reverse commands, dataset acquisition commands, sandbox startup commands, host limits, and the exact evaluation reproduction steps. No decompiled source code for real suspicious modules is reproduced. No result is invented and real and synthetic evidence stay separate.
+`paper/draft.md` is a full manuscript draft grounded in the frozen evaluation and the two spikes. It uses a C-C-C abstract, an IMRaD structure, separate real and synthetic result sections, an ethics section, an availability section, and Appendix A for reproduction. It reports the negative static-capability finding on E1, the inert-only hybrid validation, the coverage numbers, and the non-comparable dynamic gate. Appendix A includes the complete source of the 12 inert modules, per-sample build and reverse commands, dataset acquisition commands, sandbox startup commands, host limits, and the exact evaluation reproduction steps. No decompiled source code for real suspicious modules is reproduced. No result is invented and real and synthetic evidence stay separate.
 
 ## Working rule
 

@@ -2,153 +2,257 @@
 
 ## Abstract
 
-WebAssembly (WASM) packages computation in a compact binary format with linear memory and an explicit import and export interface. The same properties that make the format portable and efficient also make internal logic difficult to inspect. This paper studies whether malicious behavior can be detected by observing the boundary between a module and its host, where declared imports, exported interfaces, memory layout, and host calls remain visible even when internal computation is opaque. We define a capability-boundary feature model, a deterministic static extractor, and a sandboxed dynamic tracer that records host crossings without enabling real effects. The study compares signature rules, byte and structure features, static capability features, dynamic boundary features, and their hybrid combination under lineage-aware splits. The evaluation uses 22 documented modules across four sets, with real and inert synthetic evidence reported separately. On the ten-sample real set, static capability features reach F1 0.857 with a false positive rate of 0.500, below the byte and structure baseline at F1 1.000 and the signature baseline at F1 0.909. On inert synthetic modules, boundary features reach F1 values between 0.889 and 0.923, with no hybrid gain over single views. A sinkholed mocked Emscripten host traced the six real suspicious modules, but fuel-truncated suspicious traces and unreached benign imports make the dynamic views non-comparable across classes. We therefore do not compute real-world dynamic or hybrid results. The contribution is a reproducible protocol, a versioned capability schema, and a measured negative result that clarifies what boundary analysis can and cannot currently establish.
+Context: WebAssembly (WASM) packages computation in a low-level binary format that executes inside a host-provided sandbox. A module has no ambient access to files, network, clocks, or operating system services; every external effect crosses an explicit import boundary. This capability model improves portability and containment, but it also lets malicious logic hide inside the module while exposing only a small host interface.
+
+Gap: Existing WASM malware detection work is strongest for cryptojacking and often relies on byte patterns, browser-visible signals, or specialized runtime instrumentation. It is less clear whether declared and observed capability-boundary behavior can support detection under safe, reproducible conditions, especially when benign modules also use sensitive capabilities and when real samples lack runnable host wrappers.
+
+Approach: This feasibility study defines a capability-boundary feature model for WASM modules, implements a deterministic static extractor, and builds a sandboxed dynamic tracer that records host crossings without enabling real effects. The evaluation compares five configurations under lineage-aware grouped splits (seed 42, threshold 0.5): signature rules (B0), byte and structure features (B1), static capability features (B2), dynamic boundary features (B3), and hybrid capability plus boundary features (B4). The corpus contains 22 documented modules: 4 real benign, 6 real suspicious, 1 benign sensitive control, and 11 inert synthetic modules.
+
+Results: On the ten-sample real set (E1), B2 reached precision 0.750, recall 1.000, F1 0.857, and false positive rate 0.500, below B1 (F1 1.000, FPR 0.000) and B0 (F1 0.909, FPR 0.000). On the six-sample benign stress set (E2), B2 produced 2 false alerts (FPR 0.333). On inert synthetic control modules (E3), B2, B3, and B4 each reached F1 0.923 with FPR 0.000 and 12/12 expected trace matches. On the robustness set (E4), B2 reached F1 0.900 and B3/B4 reached F1 0.889. A sinkholed mocked Emscripten host traced all nine available real Emscripten-style modules, but the six suspicious runs exhausted fuel after 3 to 11 events and two benign modules produced zero reached imports.
+
+Conclusion: The capability boundary is observable and can be instrumented safely for WASI-style and Emscripten-style modules. In this small real corpus, static capability features did not improve over simpler baselines and produced false positives on benign modules. Dynamic and hybrid boundary features worked on inert modules but could not be evaluated comparably on real suspicious modules because available traces were partial or unreachable. The result is a conditional feasibility outcome: the pipeline and feature schema are reproducible, but a detection claim requires a class-comparable dynamic corpus with broader real coverage.
 
 ## 1. Introduction
 
-WebAssembly is designed as a sandboxed execution environment with a capability-based security model. A module has no ambient access to the operating system, the network, or browser APIs. Every external effect requires functions and resources explicitly supplied by the host. In standalone deployments these capabilities are commonly exposed through the WebAssembly System Interface (WASI). In browser deployments they are exposed through JavaScript host functions and Web APIs.
+WebAssembly is used to run performance-sensitive code in browsers, edge runtimes, plugins, and standalone WASI environments. Its binary format is compact and portable, but the same format makes internal logic less transparent than source-level JavaScript or many native analysis targets. Internal computation may be obfuscated, transformed, or split across host and module boundaries. For defenders, this creates a visibility problem: a module can hide how it computes while still depending on the host for effects.
 
-This isolation changes the malware analysis problem. Conventional analysis can often inspect JavaScript source, browser API use, or native binary behavior. A WASM module instead encapsulates computation behind a low-level binary interface with structured control flow and linear memory. Obfuscation, packing, indirect control transfer, or a missing host wrapper can reduce the value of static signatures. At the same time, a malicious routine still needs capabilities to produce an effect. A miner needs compute time and often scheduling or worker interaction. An exfiltration routine needs a channel through the host. A file abuse routine needs file-system access.
+The WebAssembly security model also creates a useful constraint. A module executes in a sandbox with linear memory and no ambient authority. Files, network access, clocks, randomness, environment variables, and other external resources are available only when the host provides them as imports [2], [3]. This means that a malicious effect cannot remain entirely inside the module boundary. A cryptominer needs compute time and often timer or scheduling support. An exfiltration routine needs an output channel. A file-stealing routine needs file or descriptor access. The boundary does not reveal every internal algorithm, but it does expose the interface through which effects become possible.
 
-This motivates the following research question:
+Prior work shows that this boundary is relevant, but the evidence is fragmented. Mining-focused detectors such as MineSweeper, MinerRay, MINOS, SEISMIC, RAPID, Outguard, MineThrottle, and CoinSpy demonstrate that static and dynamic signals can detect browser cryptojacking [4-11]. More recent work shows that byte-level detection can degrade under semantics-preserving transformations and that WebAssembly malware corpora contain lineage duplication risks [12, 13]. WASI-focused studies suggest that host-call behavior can support threat identification or anomaly detection [15, 16]. What remains untested is a controlled comparison that treats capability-boundary analysis as a detection hypothesis rather than an assumption: declared capabilities versus observed host use, static versus dynamic versus hybrid views, and real suspicious samples versus benign sensitive controls under lineage-aware splits.
 
-> How can malicious behavior encapsulated inside WebAssembly modules be detected by analyzing the module capability boundary, including imports, exports, memory access, host functions, and WASI calls, despite the opacity introduced by WASM encapsulation?
+This study addresses that gap. Its central question is:
 
-The study is a feasibility study, not a claim of general malware detection performance. Version one is WASI-first. Browser and Node.js harnesses are deferred. The central hypothesis is that boundary features are measurable, interpretable, and comparable against simple baselines under honest splits. The study tests that hypothesis against alternatives rather than in isolation, so a negative result is meaningful.
+> Can malicious behavior encapsulated inside WebAssembly modules be detected by analyzing the capability boundary, including imports, exports, memory, host functions, and WASI calls, despite opaque internal computation?
 
-## 2. Background and threat model
+The study is deliberately scoped as a WASI-first feasibility evaluation. It does not claim general malware detection performance. The contribution is fourfold: a versioned capability-boundary feature schema; a deterministic static and mocked-dynamic extraction pipeline; a documented 22-module corpus with explicit lineage and safety metadata; and a measured result that includes a negative real-world comparison and a non-comparable dynamic gate. The goal is to determine whether the boundary signal is measurable and useful enough to justify a larger study.
 
-### 2.1 What encapsulation hides and what remains observable
+## 2. Background and Threat Model
 
-| Component | Hidden internally | Visible at the boundary |
+### 2.1 The capability boundary
+
+WebAssembly modules expose four surfaces that are relevant to analysis. Imports declare host functions, memories, tables, and globals the module expects. Exports expose functions and resources that the host can invoke or inspect. Linear memory and data segments define the module's internal storage layout. Runtime host calls show which declared capabilities are actually used during an execution.
+
+Table 1 summarizes what encapsulation hides and what remains observable.
+
+| Component | Hidden or limited inside the module | Observable at the boundary |
 |---|---|---|
-| Code | Internal instruction patterns, control flow, obfuscated routines | Imported and exported functions, function arity, reachable call sites to imports |
-| Memory | Runtime contents, decoded buffers, temporary state | Imported and exported memory, memory limits, data segments, pointer and length arguments |
-| Capabilities | Semantic intent of internal computation | Declared WASI or host function surface |
-| Execution | Branches not reached in one run | Observed host call sequences, argument categories, return values, and resource bounds |
+| Code | Internal instruction patterns, obfuscated control flow, encrypted or transformed routines | Imported and exported functions, function signatures, and reachable import call sites |
+| Memory | Runtime buffer contents, decoded payloads, transient state | Declared memories, limits, data segments, and pointer or length arguments passed to imports |
+| Capabilities | The semantic intent of internal computation | Declared host modules and functions, including WASI or Emscripten-style imports |
+| Execution | Paths not exercised by a given run | Host-call sequence, call categories, argument shapes, return values, and resource exhaustion |
 
-The boundary cannot reveal every malicious routine. It does constrain what an effective routine must do.
+The boundary is therefore partial but meaningful. A detector cannot infer every malicious behavior from imports alone, and a dynamic trace cannot prove absence of behavior when execution is incomplete. The analysis question is whether the observable boundary contains enough evidence to separate suspicious modules from benign and benign-sensitive modules under controlled conditions.
 
-### 2.2 Behaviors considered
+### 2.2 Threat model
 
-The threat model considers cryptojacking, payload staging in linear memory, data exfiltration through host-provided channels, sensitive file or environment access, and capability combinations unusual for a declared purpose. The model also includes benign but sensitive modules. Legitimate tools use clocks, randomness, cryptography, compression, files, and network interfaces. A detector that flags any such import alone would not be usable. This is why the study evaluates combinations and false positive behavior explicitly.
+The study considers five behavior classes:
 
-### 2.3 Safety policy
+- Cryptojacking or compute abuse: sustained compute activity, often combined with timers or worker-style coordination.
+- Data exfiltration: reads or encoded data passed to an output or network-like host capability.
+- Sensitive file or environment access: probes for files, descriptors, environment values, or related metadata.
+- Payload staging: encoded or encrypted bytes placed in linear memory and decoded before use.
+- Capability combinations: otherwise ordinary capabilities combined in a sequence that is unusual for the module's declared purpose.
 
-No experiment uses live command and control, real exfiltration, a real mining pool or wallet, persistence, credential theft, or harmful payloads. Synthetic modules use mocked host imports that write only to a local trace. Fake or private address strings are treated as inert documentation data passed to a mock, not as network destinations. Real suspicious binaries are handled first as bytes, and any later execution occurs only in a sinkholed host with fuel, wall-clock, call, and memory bounds. The host never copies payload bytes from linear memory into a trace.
+Benign sensitive controls are part of the threat model. Legitimate modules may use clocks, randomness, cryptographic helpers, compression, file descriptors, or console output. A useful detector must distinguish these cases from suspicious combinations rather than flagging any sensitive import.
 
-## 3. Related work
+### 2.3 Safety boundary
 
-Harnes and Morrison survey static, dynamic, and hybrid WebAssembly analysis and note that hybrid methods remain underused [1]. The WebAssembly specification and WASI documentation establish the capability assumption used here: modules reach external resources only through imports supplied by the host [2], [3].
+The experiments follow a fixed safety policy. No run performs live command and control, real exfiltration, mining pool contact, wallet access, persistence, credential theft, or execution of harmful payloads. Synthetic modules use mocked host imports that write only local traces. Address-like strings in inert modules are documentation or local test values passed to mocked calls and are never used to open sockets.
 
-Early malicious WASM research is dominated by cryptojacking. Minesweeper identifies cryptographic kernels and instruction patterns for browser mining [4]. MinerRay adds semantics-aware analysis across WASM and JavaScript but remains mining specific [5]. MINOS applies a convolutional classifier over binary representations [6]. SEISMIC, RAPID, Outguard, MineThrottle, and CoinSpy use runtime, resource, API, or browser-visible behavior [7] to [11]. These systems show that dynamic evidence is useful, but most are specialized for mining and depend on browser-visible signals.
+Real suspicious binaries are treated as static artifacts first. Any dynamic handling uses a sinkholed host that defines every import locally, enforces fuel, wall-clock, call-count, argument-count, and memory-growth bounds, and runs without network access. The Emscripten-style host records numeric arguments and coarse categories only; it never copies payload bytes from WASM linear memory into traces. The lab and WASI benign spike record controlled local payload strings by design, and those traces are kept separate from real suspicious handling.
 
-WasmGuard reports degradation of byte-level detectors under perturbation and releases WasmMal-15K [12]. SWAMPED systematically measures robustness under 22 semantics-preserving transformations and reports 74 unique malicious binaries [13]. A central lesson from both works is that raw file counts overstate diversity and that surface features can be brittle. JWBinder reconstructs JavaScript and WebAssembly inter-language operations into a program dependency graph, supporting the view that the host boundary carries recoverable semantics [14]. Work on WASI calls for threat identification and anomaly detection is closer to the present setting but does not compare declared and observed capabilities under lineage-aware splits with benign-sensitive controls [15], [16].
+## 3. Related Work
 
-The gap is a reproducible comparison of declared capabilities, observed host use, and their combination, with explicit treatment of benign-sensitive modules, lineage duplication, and missing host code.
+Harnes and Morrison provide the broadest survey of WebAssembly analysis techniques, covering static, dynamic, and hybrid methods and identifying hybrid analysis as underused [1]. The WebAssembly core specification and WASI documentation define the capability model assumed here: modules interact with external resources only through imports supplied by a host [2, 3]. This makes the host boundary a natural observation point for security analysis.
+
+Most empirical WASM malware work focuses on cryptojacking. MineSweeper detects browser mining through cryptographic-function identification and instruction-sequence analysis [4]. MinerRay uses semantics-aware static and dynamic analysis across WebAssembly and JavaScript but is specialized to mining [5]. MINOS proposes a lightweight real-time cryptojacking detector using a convolutional model over binary representations [6]. SEISMIC, RAPID, Outguard, MineThrottle, and CoinSpy use runtime, resource, API, browser, or user-observable signals to identify mining behavior [7-11]. These systems establish that malicious WASM can be detected, but many depend on browser-visible behavior or mining-specific assumptions.
+
+Recent work also shows why evaluation design matters. WasmGuard reports that raw-byte detection can degrade under adversarial perturbation and releases WasmMal-15K [12]. SWAMPED systematically evaluates robustness under 22 semantics-preserving transformations and releases a smaller but useful dataset of 74 unique malicious binaries [13]. Its key lesson for this study is that variants must not be treated as independent samples. JWBinder reconstructs JavaScript-WebAssembly inter-language operations into a program dependency graph, supporting the intuition that host interactions carry semantic information [14]. SBSeg studies on WASI-call identification and anomaly detection are close to the present setting because they use host-call evidence, but they do not compare static capability, dynamic boundary, and hybrid views under lineage-aware splits with benign sensitive controls [15, 16].
+
+The gap addressed here is narrow and practical: a reproducible, safety-bounded comparison of capability-boundary views on real and inert modules, with explicit reporting of coverage, lineage, and negative results.
 
 ## 4. Method
 
-### 4.1 Capability boundary model
+### 4.1 Capability-boundary model
 
-The model records five feature groups. Declared capability features describe imported functions and host modules. Exposed interface features describe exported functions, memories, tables, and globals. Structural static features describe size, sections, opcodes, and entropy as a baseline. Dynamic boundary features describe observed host calls, categories, argument shapes, and sequence position. Combination features relate declared and observed views, such as a capability that is declared but not used, or a clock call followed by repeated compute activity.
+The feature model is organized around five groups.
 
-A single feature is weak evidence. The model is designed so that combinations and sequences carry the claim.
+| Group | Examples | Purpose |
+|---|---|---|
+| Declared capabilities | imported module/function pairs, WASI or host namespace, import arity | describe the external surface the module requests |
+| Exposed interface | exports, memories, tables, globals, start function | describe how the host can invoke or access the module |
+| Structural static baseline | file size, sections, opcodes, entropy, strings, data segments | provide a conventional static baseline |
+| Dynamic boundary behavior | host-call counts, categories, sequences, argument shapes, status | describe observed capability use |
+| Hybrid relations | declared but unused imports, observed but undeclared expectations, capability combinations | compare requested and exercised capabilities |
+
+The design principle is that a single capability is rarely diagnostic. File access, clocks, random numbers, or memory growth can appear in benign modules. The detector therefore uses combinations and sequences, such as file-read followed by network-like send in the inert lab, or clock plus repeated compute/import activity.
 
 ### 4.2 Static extraction
 
-Static extraction validates the module, records section inventory, imported and exported functions and resources, memory declarations and limits, data segments, direct calls where available, custom sections, printable strings, and a start function indicator. Imports are grouped by module and function name and mapped to coarse capability categories. Source labels such as `anomaly` are preserved as provenance metadata rather than normalized into a detection label. The extractor is deterministic and stores a SHA-256 hash for every sample.
+Static extraction is deterministic. For each module, the pipeline records the SHA-256 hash, file size, validation result, section inventory, imports, exports, memories, tables, globals, data segments, code size, custom sections, printable strings, and direct call targets where available. Imports are normalized into coarse categories such as file, network, clock, random, memory, process, and unknown.
 
-### 4.3 Dynamic tracing and safety
+The extractor also preserves provenance labels. For example, a source label of `anomaly` remains in `source_label`; the normalized analysis label is stored separately in `label`. This avoids turning dataset naming conventions into detection claims.
 
-The inert lab uses mocked `lab.*` imports in a custom host and is described as WASI-style tracing, not as real WASI execution. One real benign binary, `BEN-WABT-001`, was traced with a mocked WASI preview1 host. A later spike added a custom host for real Emscripten-style `env` imports. That host defines every import locally, including memory, tables, globals, allocators, clocks, locks, syscalls, and callbacks. No WASI host is enabled for those modules.
+The primary tools are `wasm-tools validate` for module validation and WABT `wasm-objdump` for section, import, export, and disassembly inspection. `wasm2wat` and `wasm-decompile` are available for manual inspection, but the frozen feature extractor does not depend on decompiler output.
 
-Limits are fixed before execution. The Emscripten-style host uses 2,000,000 fuel units, a 3 second wall-clock cap through epoch interruption, at most 8 exported calls, at most 16 arguments per callback, and no memory growth beyond declared bounds. Runs use Docker with `--network none`, 512 MiB memory, and 1 CPU. Traces record numeric arguments and coarse categories only. Every event has a null payload field. No elapsed wall-clock value is stored in the trace. Appendix A records the full source listings, compilation commands, static reverse-engineering commands, host policies, and sandbox startup steps needed to reproduce every artifact.
+### 4.3 Dynamic tracing
 
-### 4.4 Baselines and evaluation configurations
+Dynamic tracing records host-boundary events, not full internal program state. Each event contains the sample identifier, sequence number, import module, import field, coarse category, numeric argument list, numeric result when present, and status. The trace also records fuel remaining and termination status. No wall-clock duration is stored in deterministic trace artifacts.
 
-Five configurations are compared.
+Three hosts are used:
 
-- B0: signature and API list.
-- B1: static byte and structure features.
-- B2: static capability features.
-- B3: dynamic boundary features.
-- B4: hybrid capability-boundary features.
+- Inert lab host (`lab/host_harness.py`): implements mocked `lab.*` imports for 12 synthetic WAT modules. It enforces 200,000 fuel units and a 10 second wall-clock timeout.
+- WASI preview1 spike host (`spike/real-benign/wasi_spike_host.py`): implements the small WASI surface needed by `BEN-WABT-001`. It uses 10,000,000,000 fuel units, a 10 second wall-clock limit, and a synthetic clock step.
+- Sinkholed Emscripten-style host (`spike/real-emscripten/host_harness.py`): provides local memory, table, global, and function imports for real Emscripten-style modules. It uses 2,000,000 fuel units, a 3 second wall-clock limit, at most 8 export calls, at most 16 callback arguments, and no memory growth beyond declared bounds.
 
-Preprocessing is fitted on training folds only. The model is a standard scaler followed by logistic regression with C = 1.0, balanced class weights, the liblinear solver, and 2,000 maximum iterations. The decision threshold is 0.5. No hyperparameter search was performed.
+The Emscripten-style host selects probe exports using a static call graph built from `wasm-objdump -x` and `wasm-objdump -d`. It prefers exports whose reachable call graph includes a non-abort import. This is an instrumentation choice to avoid obvious no-op traces; it is also a source of coverage bias and is reported as such.
 
-## 5. Dataset and protocol
+### 4.4 Baselines and learning setup
+
+The evaluation compares five configurations:
+
+- B0 signature and API list: hand-written boundary rules over imports and sequences.
+- B1 static byte and structure: section sizes, counts, entropy, strings, and opcode statistics.
+- B2 static capability: declared imports, exports, memories, and capability categories.
+- B3 dynamic boundary: observed call categories, counts, and sequences.
+- B4 hybrid: B2 and B3 features together.
+
+For B1, B2, B3, and B4, the classifier is a scikit-learn pipeline with `StandardScaler` followed by `LogisticRegression` (`C=1.0`, `class_weight="balanced"`, `solver="liblinear"`, `max_iter=2000`). The decision threshold is fixed at 0.5. No hyperparameter tuning is performed. B0 is a deterministic rule baseline.
+
+## 5. Dataset and Evaluation Protocol
 
 ### 5.1 Corpus
 
-The manifest contains 22 modules with recorded source, hash, collection date, label, label confidence, behavior tags, source terms, lineage identifier, and host availability. Categories are kept separate: real benign, benign sensitive control, real suspicious, synthetic inert suspicious, synthetic inert benign, and synthetic variant. Four modules are real benign, six are real suspicious, one is a benign sensitive control, and eleven are synthetic.
+The manifest contains 22 modules. Table 2 summarizes the evaluation groups.
 
-Real benign modules include a pinned WABT 1.0.42 Dhrystone WASI binary and three Emscripten-style or tree-sitter modules. The six real suspicious modules are original cryptojacker and WasmBench-Malware binaries from a pinned SWAMPED commit. They are not perturbed variants. WasmMal is treated with lineage awareness: its 7,512 malicious files derive from 62 original lineages plus 7,450 `wasm-mutate` variants, and variants are never counted as independent samples. SWAMPED contributes 74 unique malicious binaries consisting of 43 cryptojackers and 31 general malware samples.
+| Group | Count | Labels | Dynamic status in frozen evaluation |
+|---|---:|---|---|
+| Real benign | 4 | benign | 1 WASI trace, 3 static-only |
+| Real suspicious | 6 | suspicious | static-only |
+| Benign sensitive control | 1 | benign | traced in inert lab |
+| Synthetic inert suspicious | 9 | suspicious | traced in inert lab |
+| Synthetic inert benign | 1 | benign | traced in inert lab |
+| Synthetic variant | 1 | suspicious | traced in inert lab |
 
-### 5.2 Splits and metrics
+The real benign set contains `BEN-WABT-001` (WABT dhrystone, WASI), `BEN-WTS-001` (web-tree-sitter), `BEN-ONIG-001` (onigasm), and `BEN-TSPY-001` (tsparticles). The real suspicious set contains six original SWAMPED binaries from pinned commit `04e2bcc03be443bf24dbcfd729d4f54da8133ac5`: three cryptojackers and three WasmBench-malware samples. The synthetic set contains 12 locally authored inert WAT modules compiled to WASM. Their source is included in Appendix A.
 
-Every set uses `GroupKFold(n_splits=5, shuffle=True, random_state=42)` grouped by lineage identifier with sample identifier fallback. E1 uses grouped k-fold because its negative class has four samples, below the five-fold count. E3 and E4 use the same policy for the same reason. Fold class counts are retained in the machine-readable results. All baselines within a set use identical samples and folds.
+The corpus is intentionally small. It is designed to test feasibility and measurement, not to support a general detection claim.
 
-Primary metrics are precision, recall, F1, false positive rate, and confusion matrices. Accuracy is context only. Static coverage, dynamic coverage, event coverage, and extraction timing are reported as operational metrics. Timing values are kept outside the frozen feature file because they vary between runs.
+### 5.2 Provenance and lineage rules
 
-### 5.3 Evaluation sets
+Every row in `datasets/manifest.csv` records source, type, source label, normalized label, label confidence, runtime, behavior tags, SHA-256, collection date, license or terms, lineage identifier, host-wrapper availability, analysis status, and notes. Source URLs and local paths are preserved where licensing permits.
 
-E1 is real-world detection on ten modules, six suspicious and four benign. E2 is a negative-only false positive stress check on six samples. E3 is controlled ground truth on nine inert modules. E4 is a robustness check on twelve inert synthetic modules, including three lineage-linked variants. A module may appear in more than one set, but results are never pooled across sets.
+Lineage is handled explicitly. WasmMal-15K is used as a provenance reference, not as a flat corpus: 7,512 malicious files correspond to 62 original lineages plus 7,450 `wasm-mutate` variants. SWAMPED provides 74 unique malicious binaries (43 cryptojackers and 31 general malware samples). Perturbed variants are never counted as independent samples and never cross train and test splits. The frozen E1 uses original SWAMPED samples only.
+
+### 5.3 Split protocol and metrics
+
+All evaluated sets use `GroupKFold(n_splits=5, shuffle=True, random_state=42)`. Groups are defined by `lineage_id`; when absent, `sample_id` is used. E1 uses grouped k-fold rather than stratified grouped splits because the benign class has only four samples. E3 and E4 use the same grouped policy for comparability.
+
+The primary metrics are precision, recall, F1, false positive rate, and confusion matrix counts. Accuracy is reported only as context. Operational metrics are static validation coverage, static feature coverage, dynamic trace coverage, event-sequence coverage, and extraction time. Timing is recorded separately in `eval/timing.json` because it is environment dependent.
+
+### 5.4 Evaluation sets
+
+- E1 real-world detection: 6 real suspicious and 4 real benign modules. B0, B1, and B2 are computed. B3 and B4 are not computed.
+- E2 false positive stress: 4 real benign and 2 benign-sensitive controls. Descriptive FPR only.
+- E3 controlled capability ground truth: 9 inert modules with known expected traces.
+- E4 robustness under controlled variants: 12 inert synthetic modules, including lineage-linked variants.
+
+A module may appear in more than one set, but metrics are never pooled across sets. Real and synthetic evidence are reported separately.
 
 ## 6. Results
 
-### 6.1 Real-world detection
+### 6.1 Static capability features do not improve real-world detection
+
+Table 3 shows the frozen E1 results.
 
 | Configuration | Features | TP | FP | TN | FN | Precision | Recall | F1 | FPR |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| E1 B0 | 24 | 5 | 0 | 4 | 1 | 1.000 | 0.833 | 0.909 | 0.000 |
-| E1 B1 | 89 | 6 | 0 | 4 | 0 | 1.000 | 1.000 | 1.000 | 0.000 |
-| E1 B2 | 52 | 6 | 2 | 2 | 0 | 0.750 | 1.000 | 0.857 | 0.500 |
+| E1 B0 signature and API list | 24 | 5 | 0 | 4 | 1 | 1.000 | 0.833 | 0.909 | 0.000 |
+| E1 B1 static byte and structure | 89 | 6 | 0 | 4 | 0 | 1.000 | 1.000 | 1.000 | 0.000 |
+| E1 B2 static capability | 52 | 6 | 2 | 2 | 0 | 0.750 | 1.000 | 0.857 | 0.500 |
 
-Static capability features did not beat either baseline on this set. B2 is 0.143 F1 below B1 and 0.052 below B0. Its two false positives raise the false positive rate to 0.500. B1 is perfect on this small set, which is descriptive only. E1 has ten samples and six suspicious lineages, all static-only in the frozen evaluation.
+The static capability model recovered all suspicious samples in this set, but it also flagged two benign modules. Its F1 was 0.143 below B1 and 0.052 below B0. The result does not support the hypothesis that static capability features outperform simpler baselines on this real corpus. The B1 result is also not evidence of a solved problem: the real set contains only ten modules and six suspicious lineages, and the suspicious class is mining-skewed.
 
-### 6.2 False positive stress
+### 6.2 Benign-sensitive modules expose a false-positive risk
 
-With B2 scores at threshold 0.5, two of six negative samples alert, an observed false positive rate of 0.333. This is a descriptive check because E2 has no positive class. It is consistent with the E1 false positives and with the benign-sensitive design goal.
+The E2 stress check applied the E1 B2 model to six negative samples: four real benign modules and two benign-sensitive controls. Two samples were flagged as suspicious, giving a descriptive false positive rate of 0.333 (alerts 2/6). Because E2 contains no positive class, precision, recall, and F1 are not meaningful and are not reported as detection performance. The result is consistent with the E1 confusion matrix: capability features can over-trigger on benign modules that expose rich imports or interfaces.
 
-### 6.3 Controlled synthetic sets
+### 6.3 Dynamic and hybrid features work on inert modules but add no gain
 
-| Set and configuration | F1 | FPR | Note |
-|---|---:|---:|---|
-| E3 B2 | 0.923 | 0.000 | 6 TP, 1 FN, 2 TN |
-| E3 B3 | 0.923 | 0.000 | 6 TP, 1 FN, 2 TN |
-| E3 B4 | 0.923 | 0.000 | 6 TP, 1 FN, 2 TN |
-| E4 B2 | 0.900 | 0.500 | 9 TP, 1 FP, 1 FN, 1 TN |
-| E4 B3 | 0.889 | 0.000 | 8 TP, 2 FN, 2 TN |
-| E4 B4 | 0.889 | 0.000 | 8 TP, 2 FN, 2 TN |
+Table 4 shows the inert controlled results.
 
-No hybrid gain appears on inert modules. B4 equals B2 and B3 on E3, and is 0.011 below B2 on E4. The expected trace match is 12/12 with event coverage 1.000. These results validate that the harness observes the designed events. They are not evidence about real malware. B3 and B4 use controlled payload markers that would not be available in deployment.
+| Set and configuration | Features | TP | FP | TN | FN | F1 | FPR |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E3 B2 static capability | 52 | 6 | 0 | 2 | 1 | 0.923 | 0.000 |
+| E3 B3 dynamic boundary | 24 | 6 | 0 | 2 | 1 | 0.923 | 0.000 |
+| E3 B4 hybrid | 76 | 6 | 0 | 2 | 1 | 0.923 | 0.000 |
+| E4 B2 static capability | 52 | 9 | 1 | 1 | 1 | 0.900 | 0.500 |
+| E4 B3 dynamic boundary | 24 | 8 | 0 | 2 | 2 | 0.889 | 0.000 |
+| E4 B4 hybrid | 76 | 8 | 0 | 2 | 2 | 0.889 | 0.000 |
 
-### 6.4 Coverage
+The inert harness behaves as designed. All 12 synthetic modules matched their expected traces and produced event coverage 1.000. However, B4 did not improve over the stronger single view in either controlled set. On E3 it tied B2 and B3. On E4 it tied B3 and fell below B2 by 0.011 F1. These results validate instrumentation and feature extraction; they do not establish real malware detection performance because the modules and expected events were constructed for the harness.
 
-All 22 modules match their recorded hash and validate. Thirteen dynamic traces were available in the frozen evaluation, all from inert lab modules and the one WASI benign spike. Nine modules were static-only in that evaluation. Static extraction median time was 0.0360 seconds, with a range from 0.0060 to 0.3669 seconds.
+### 6.4 Coverage and operational measurements
 
-### 6.5 Dynamic gate for real suspicious modules
+Static validation and static feature extraction covered all 22 manifest rows. The frozen evaluation included 13 dynamic traces: 12 inert lab traces and 1 real benign WASI trace. Nine modules were static-only in that evaluation.
 
-The sinkholed Emscripten-style host traced nine modules: six real suspicious and three real benign Emscripten-style modules. All six suspicious runs stop on fuel exhaustion inside compute-heavy cryptonight or mining entry points and record between 3 and 11 boundary events. `BEN-ONIG-001` records 2 `fd_write` events. `BEN-WTS-001` and `BEN-TSPY-001` record none because the generic call plan did not reach their imports with valid arguments. The summary is stable across reruns.
+Static extraction time over 22 modules had median 0.0360 seconds, mean 0.0482 seconds, minimum 0.0060 seconds, and maximum 0.3669 seconds. These values are operational measurements from the recorded local environment and are stored outside the deterministic feature artifact.
 
-This is a negative gate, not a positive result. Fuel-truncated suspicious traces are partial executions. Zero benign events mean the call plan did not reach those imports, not that the modules lack boundary behavior. Computing E1 B3 or B4 from these traces would mix a call-plan artifact into the class comparison. E1 B3 and B4 are therefore not computed. `BEN-WABT-001` has a mocked WASI trace, but there is no comparable real suspicious trace.
+### 6.5 The real Emscripten-style dynamic gate is negative
+
+The mocked Emscripten-style host traced nine real modules: six suspicious SWAMPED binaries and three benign Emscripten-style binaries. The results are summarized in Table 5.
+
+| Sample | Class | Status | Fuel remaining | Calls reached | Boundary events | Observed categories |
+|---|---|---|---:|---:|---:|---|
+| BEN-WTS-001 | benign | ok | 1,974,679 | 8 | 0 | none |
+| BEN-ONIG-001 | benign | ok | 1,992,869 | 7 | 2 | stdout_write 2 |
+| BEN-TSPY-001 | benign | ok | 1,569,137 | 3 | 0 | none |
+| MAL-SWAMPED-CJ-001 | suspicious | trap, fuel exhaustion | 0 | 1 | 8 | clock 2, compute 5, process_environment 1 |
+| MAL-SWAMPED-CJ-002 | suspicious | trap, fuel exhaustion | 0 | 3 | 5 | compute 2, unknown 3 |
+| MAL-SWAMPED-CJ-003 | suspicious | trap, fuel exhaustion | 0 | 1 | 8 | clock 2, compute 5, process_environment 1 |
+| MAL-SWAMPED-GM-001 | suspicious | trap, fuel exhaustion | 0 | 2 | 11 | compute 2, stdout_write 6, unknown 3 |
+| MAL-SWAMPED-GM-002 | suspicious | trap, fuel exhaustion | 0 | 3 | 5 | compute 2, unknown 3 |
+| MAL-SWAMPED-GM-003 | suspicious | trap, fuel exhaustion | 0 | 3 | 3 | compute 2, unknown 1 |
+
+The host is safe and deterministic, but the traces are not class-comparable. Every suspicious run stops at fuel exhaustion inside compute-heavy entry points, so the traces are partial. The two benign modules with zero events are not evidence of absent boundary behavior; the generic export-selection and argument plan did not reach their relevant imports. `BEN-ONIG-001` provides only two stdout-write events. Computing E1 B3 or B4 from this mix would measure call-plan coverage rather than malicious behavior. For that reason, real-world dynamic and hybrid metrics remain uncomputed.
 
 ## 7. Discussion
 
-The study produces three findings. First, a safe and deterministic boundary harness can be built for both WASI-style and Emscripten-style modules, with no real host effects and no payload capture. Second, on the small real set, static capability features add no measured benefit over byte and structure features or signature rules, and introduce false positives. Third, on inert synthetic modules, dynamic and hybrid features are measurable but add no gain over static capability features.
+The results support a narrow conclusion. The capability boundary is a practical observation point for WASM analysis. Static extraction is deterministic and cheap on this corpus. Mocked dynamic tracing is implementable without network access, real file access, payload capture from suspicious memory, or uncontrolled host effects. The same schema can describe WASI-style imports, inert lab imports, and Emscripten-style host calls.
 
-The practical implication is that capability-boundary analysis is feasible to instrument but not yet shown to improve detection on real samples. A capability model may still be valuable for explanation and for capabilities that are hard to express as byte patterns, but this study does not demonstrate that advantage. The positive hybrid story in the synthetic set is a harness property, because the synthetic modules were designed to emit the events the feature extractor reads.
+The results do not support a stronger detection claim. On the real set, the capability model had perfect recall but poor precision, producing false positives on benign modules. It was worse than a byte and structure baseline and worse than a small signature baseline. On inert modules, dynamic and hybrid features matched expected behavior but did not outperform the static capability view. This means the current evidence supports capability-boundary instrumentation and measurement, not capability-boundary superiority.
 
-The SWAMPED robustness setting matters for interpretation. Semantics-preserving perturbations change byte and layout features while preserving required capability behavior. A capability-based detector should in principle be more stable under such changes. This study does not test that claim directly because the pinned malicious subset contains only original samples and no matched variant pairs in the evaluation.
+The negative dynamic gate is also informative. Real suspicious Emscripten-style modules can be exercised under a sinkholed host, but generic probing is not enough. Their compute-heavy entry points consume fuel before a comparable behavioral trace is collected, while benign modules may expose imports that are never reached by valid arguments. A fair real dynamic evaluation would require either module-specific harnesses, broader export contracts, or samples whose relevant capabilities can be triggered safely and comparably.
+
+The study also clarifies a common evaluation risk in WASM malware research. WasmMal and SWAMPED make lineage and transformation visible: a file count is not a sample count. A detector evaluated on variants that cross splits can appear strong by recognizing related artifacts. The grouped protocol used here is a minimum control, not a complete solution.
 
 ## 8. Limitations
 
-The real set has ten samples and six suspicious lineages. The suspicious subset is skewed toward cryptojacking, with three cryptojackers and three general malware binaries. B1 perfection on this set is descriptive and should not be read as a detection claim. All real suspicious samples are static-only in the frozen evaluation. Dynamic and hybrid results are limited to inert modules with known markers. Project-specific host wiring was not available for two benign Emscripten-style modules. Missing host code, untriggered paths, sandbox artifacts, and runtime dependence all constrain observability. Raw metric differences on identical folds are reported without significance claims. Real and synthetic evidence are never pooled.
+This study has several limits.
 
-## 9. Conclusion
+- The real corpus is small: 10 modules in E1 and 6 suspicious lineages total.
+- The real suspicious subset is skewed toward cryptojacking (3 cryptojackers, 3 general malware samples), which limits behavioral diversity.
+- B1 perfection on E1 is descriptive. It should not be interpreted as a general result.
+- All real suspicious modules are static-only in the frozen baseline. No real suspicious dynamic trace is used in E1.
+- The Emscripten-style dynamic traces are not class-comparable. Suspicious traces are fuel-truncated; two benign traces have zero reached imports.
+- Project-specific host wiring was not implemented for `BEN-WTS-001` and `BEN-TSPY-001`.
+- Dynamic and hybrid gains are shown only on inert synthetic modules whose traces contain controlled markers.
+- The study does not test robustness against semantics-preserving transformations on the real suspicious subset.
+- No statistical significance claim is made for raw metric differences on identical small folds.
 
-We studied whether malicious behavior in WebAssembly can be detected at the module capability boundary under a safe, reproducible protocol. The boundary is observable and can be instrumented without real host effects. On a small real corpus, static capability features did not improve on byte and structure or signature baselines. On inert synthetic modules, dynamic and hybrid features worked as designed but added no detectable gain. A safe mocked host for real Emscripten-style modules exists, yet its traces are not class-comparable, so real-world dynamic and hybrid detection remains unmeasured. The appropriate outcome is a conditional feasibility result: the pipeline and schema are usable, the negative findings are recorded, and a full detection claim requires a class-comparable dynamic corpus and lineage-aware real samples beyond the mining-skewed subset.
+## 9. Ethical Considerations and Data Handling
+
+The work analyzes potentially malicious binaries under a defensive, measurement-oriented protocol. Real suspicious modules are not executed with real network, filesystem, wallet, persistence, or command-and-control effects. Dynamic analysis uses mocked or sinkholed hosts, local traces, bounded resources, and no payload-byte capture from real suspicious memory. The paper reports provenance, hashes, and reproduction commands for real samples but does not reproduce decompiled suspicious source code.
+
+## 10. Availability
+
+The repository contains the manifest, frozen feature files, evaluation outputs, inert module sources, host harnesses, and appendix commands needed to reproduce the reported artifacts. The frozen baseline is preserved in `eval/baseline_results.json` and `eval/RESULTS.md`. The reproducibility appendix is included in this document as Appendix A.
+
+## 11. Conclusion
+
+This paper asked whether malicious behavior encapsulated in WebAssembly modules can be detected at the capability boundary. The answer is conditional. The boundary is observable, the extraction pipeline is deterministic, and mocked dynamic tracing can be made safe for both WASI-style and Emscripten-style modules. However, on the small real corpus studied here, static capability features did not outperform simpler baselines and produced false positives. Dynamic and hybrid features were validated only on inert synthetic modules, and real suspicious dynamic traces were not class-comparable.
+
+The main contribution is therefore a reproducible feasibility baseline rather than a detection breakthrough. It shows where capability-boundary analysis is promising, where it currently fails, and what evidence is required for a stronger claim: a larger lineage-aware real corpus, class-comparable dynamic traces, and robustness evaluation against semantics-preserving transformations.
 
 ## References
 
@@ -172,7 +276,7 @@ We studied whether malicious behavior in WebAssembly can be detected at the modu
 
 [10] Bian, W., et al. "MineThrottle: Defending against Wasm In-Browser Cryptojacking." WWW, 2020. https://doi.org/10.1145/3366423.3380085
 
-[11] Kelton, C., et al. "Browser-Based Deep Behavioral Detection of Web Cryptomining with CoinSpy." MADWeb 2020, co-located with NDSS. https://doi.org/10.14722/madweb.2020.23002
+[11] Kelton, C., et al. "Browser-Based Deep Behavioral Detection of Web Cryptomining with CoinSpy." NDWeb Workshop, NDSS, 2020. https://doi.org/10.14722/madweb.2020.23002
 
 [12] Sun, Y., et al. "WasmGuard: Enhancing Web Security through Robust Raw-Binary Detection of WebAssembly Malware." WWW, 2025. https://doi.org/10.1145/3696410.3714696
 
