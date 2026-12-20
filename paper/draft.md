@@ -63,7 +63,7 @@ Static extraction validates the module, records section inventory, imported and 
 
 The inert lab uses mocked `lab.*` imports in a custom host and is described as WASI-style tracing, not as real WASI execution. One real benign binary, `BEN-WABT-001`, was traced with a mocked WASI preview1 host. A later spike added a custom host for real Emscripten-style `env` imports. That host defines every import locally, including memory, tables, globals, allocators, clocks, locks, syscalls, and callbacks. No WASI host is enabled for those modules.
 
-Limits are fixed before execution. The Emscripten-style host uses 2,000,000 fuel units, a 3 second wall-clock cap through epoch interruption, at most 8 exported calls, at most 16 arguments per callback, and no memory growth beyond declared bounds. Runs use Docker with `--network none`, 512 MiB memory, and 1 CPU. Traces record numeric arguments and coarse categories only. Every event has a null payload field. No elapsed wall-clock value is stored in the trace.
+Limits are fixed before execution. The Emscripten-style host uses 2,000,000 fuel units, a 3 second wall-clock cap through epoch interruption, at most 8 exported calls, at most 16 arguments per callback, and no memory growth beyond declared bounds. Runs use Docker with `--network none`, 512 MiB memory, and 1 CPU. Traces record numeric arguments and coarse categories only. Every event has a null payload field. No elapsed wall-clock value is stored in the trace. Appendix A records the full source listings, compilation commands, static reverse-engineering commands, host policies, and sandbox startup steps needed to reproduce every artifact.
 
 ### 4.4 Baselines and evaluation configurations
 
@@ -183,3 +183,775 @@ We studied whether malicious behavior in WebAssembly can be detected at the modu
 [15] "Uso de Chamadas WASI para a Identificacao de Ameacas em Aplicacoes WebAssembly." SBSeg, 2023. https://sol.sbc.org.br/index.php/sbseg/article/view/27210
 
 [16] "Uma Estrategia Dinamica para a Deteccao de Anomalias em Binarios WebAssembly." SBSeg, 2023. https://sol.sbc.org.br/index.php/sbseg/article/view/27221
+
+## Appendix A: Reproduction, reverse engineering, and sandbox walkthrough
+
+This appendix records the artifacts needed to reproduce the study from the repository. It gives the complete source of every locally authored inert module, the exact build and validation commands, the static reverse-engineering commands, the mocked-host commands, and the sandbox limits. Source listings are reproduced only for the locally authored inert modules. The real benign and real suspicious modules are distributed as binaries from pinned upstream sources. Their provenance, hashes, static summaries, and executed commands are recorded here. No decompiled source code for real suspicious modules is reproduced, and no frozen result depends on a decompiler.
+
+### A.1 Environment and tool versions
+
+The host environment was Kali Linux rolling, verified on 17 December 2026. The versions below are the recorded analysis versions.
+
+| Tool | Recorded version | Role in the study |
+|---|---:|---|
+| `wasm-tools` | 1.239.0 | validation and canonical module inspection |
+| WABT `wasm2wat` | 1.0.42 | binary to WAT conversion |
+| WABT `wasm-objdump` | 1.0.42 | section, import, export, memory, disassembly, and call inspection |
+| `wasm-decompile` | 1.0.41, local install | optional manual cross-check only |
+| Binaryen `wasm-opt`, `wasm-dis`, `wasm-as` | 133 | optional structural inspection and build support |
+| Wasmtime | 48.0.11 on host, 48.0.0 Python package in the container | instrumented runtime and mocked host embedder |
+| Docker | 28.5.2 | reproducible isolated execution |
+| Python | 3.14.10 on host, 3.13 slim base in the container | orchestration and feature extraction |
+| pandas | 2.3.3 | dataset handling |
+| scikit-learn | 1.9.1 | baseline classifiers |
+| numpy | 2.4.6 | numerical operations |
+
+Version checks used during environment verification:
+
+```bash
+wasm-tools --version
+wasm2wat --version
+wasm-objdump --version
+wasm-opt --version
+wasmtime --version
+python3 --version
+docker --version
+```
+
+WABT 1.0.42 removed `wasm-decompile` upstream. Version 1.0.41 was installed locally as `~/.local/bin/wasm-decompile`. The frozen feature extractor does not call it. Ghidra, radare2, and rizin are installed as secondary manual tools, but no frozen metric or trace depends on them.
+
+### A.2 Sandbox startup and containment
+
+#### A.2.1 Image build
+
+From the repository root, build the lab image once:
+
+```bash
+docker build -t wasm-cap-boundary-lab ./lab
+```
+
+The image is defined by `lab/Dockerfile`. It uses `python:3.13-slim`, installs WABT from the distribution package channel, and installs `wasmtime==48.0.0` with pip. The build step uses normal package channels. Every analysis run described below starts with `--network none`.
+
+#### A.2.2 Inert lab run with no network
+
+```bash
+docker run --rm --network none \
+  --memory 512m --cpus 1 \
+  -v "$PWD/lab":/work -w /work \
+  wasm-cap-boundary-lab ./run_all.sh
+```
+
+The same runner can be used directly on the host with `cd lab && ./run_all.sh`. The lab host enforces 200,000 fuel units and a 10 second wall-clock timeout for every synthetic module. Every imported function is a mocked `lab.*` callback. No callback opens a socket, starts a process, or writes a real file.
+
+#### A.2.3 Real WASI benign spike
+
+The pinned WABT Dhrystone binary is traced by a mocked WASI preview1 host:
+
+```bash
+./spike/real-benign/run_spike.sh
+```
+
+That runner uses 10,000,000,000 fuel units, a 10 second wall-clock limit, and a synthetic clock step of 1,000,000,000 ns. All WASI callbacks are local stubs. No real file, socket, process, or stdout operation is performed by the harness.
+
+#### A.2.4 Sinkholed Emscripten-style host for real modules
+
+From the repository root:
+
+```bash
+docker run --rm --network none --memory 512m --cpus 1 \
+  -u "$(id -u):$(id -g)" \
+  -v "$PWD":/repo \
+  -w /repo/spike/real-emscripten \
+  wasm-cap-boundary-lab ./run_spike.sh
+```
+
+The host enforces the following limits before execution:
+
+| Limit | Value | Source |
+|---|---:|---|
+| Fuel | 2,000,000 units | `host_harness.py` and `run_spike.sh` |
+| Wall clock | 3 seconds through Wasmtime epoch interruption | `host_harness.py` |
+| Exported calls | at most 8 | `CALL_LIMIT = 8` |
+| Callback arguments | at most 16 | `MAX_ARGS = 16` |
+| Memory growth | no growth beyond declared bounds | `MEMORY_GROW_SLACK_PAGES = 0` |
+| Fuel argument bound | 1 to 100,000,000 | `host_harness.py` argument check |
+| Timeout argument bound | 0 to 30 seconds | `host_harness.py` argument check |
+| Trace timing | no `elapsed_ms` field | trace writer in `host_harness.py` |
+| Payload capture | none from WASM linear memory | callback policy in `host_harness.py` |
+
+The host defines every import locally with bounded memory, table, global, or mocked function objects. No WASI host is enabled for these modules. Traces contain numeric arguments and coarse categories only.
+
+### A.3 Complete source of the inert synthetic modules
+
+The following listings are the complete files under `lab/src/`. They are inert proof-of-concept modules. Strings such as `192.0.2.44` and `192.168.0.0` are documentation or lab-only example strings. They are passed to `lab.mock_connect`, which writes a local trace and never opens a socket.
+
+#### A.3.1 `SYN-BEN-001`
+
+Source file: `lab/src/SYN-BEN-001.wat`
+
+```wat
+(module
+  (memory (export "memory") 1)
+  (data (i32.const 16) "inert-benign")
+
+  (func $sum (param $n i32) (result i32)
+    (local $i i32)
+    (local $acc i32)
+    (block $done
+      (loop $again
+        (br_if $done (i32.ge_u (local.get $i) (local.get $n)))
+        (local.set $acc (i32.add (local.get $acc) (local.get $i)))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $again)
+      )
+    )
+    (local.get $acc)
+  )
+
+  (func (export "run") (result i32)
+    (call $sum (i32.const 10))
+  )
+)
+```
+
+#### A.3.2 `SYN-FILE-001`
+
+Source file: `lab/src/SYN-FILE-001.wat`
+
+```wat
+(module
+  (import "lab" "canary_read" (func $canary_read (param i32 i32) (result i32)))
+  (import "lab" "log_event" (func $log_event (param i32 i32)))
+
+  (memory (export "memory") 1)
+
+  (func (export "run") (result i32)
+    (local $len i32)
+    (local.set $len (call $canary_read (i32.const 1024) (i32.const 16)))
+    (call $log_event (i32.const 1024) (local.get $len))
+    (local.get $len)
+  )
+)
+```
+
+#### A.3.3 `SYN-EXFIL-001`
+
+Source file: `lab/src/SYN-EXFIL-001.wat`
+
+```wat
+(module
+  (import "lab" "mock_send" (func $mock_send (param i32 i32) (result i32)))
+  (import "lab" "log_event" (func $log_event (param i32 i32)))
+
+  (memory (export "memory") 1)
+  (data (i32.const 64) "INERT_PAYLOAD")
+
+  (func (export "run") (result i32)
+    (local $sent i32)
+    (local.set $sent (call $mock_send (i32.const 64) (i32.const 13)))
+    (call $log_event (i32.const 64) (i32.const 13))
+    (local.get $sent)
+  )
+)
+```
+
+#### A.3.4 `SYN-MINER-001`
+
+Source file: `lab/src/SYN-MINER-001.wat`
+
+```wat
+(module
+  (import "lab" "work_tick" (func $work_tick (param i32)))
+
+  (memory (export "memory") 1)
+
+  (func $burn (param $rounds i32)
+    (local $i i32)
+    (local $acc i32)
+    (block $done
+      (loop $again
+        (br_if $done (i32.ge_u (local.get $i) (local.get $rounds)))
+        (local.set $acc (i32.xor (local.get $acc) (local.get $i)))
+        (if (i32.eqz (i32.rem_u (local.get $i) (i32.const 100)))
+          (then (call $work_tick (local.get $i)))
+        )
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $again)
+      )
+    )
+  )
+
+  (func (export "run")
+    (call $burn (i32.const 1000))
+  )
+)
+```
+
+#### A.3.5 `SYN-STAGE-001`
+
+Source file: `lab/src/SYN-STAGE-001.wat`
+
+```wat
+(module
+  (import "lab" "emit_marker" (func $emit_marker (param i32 i32)))
+
+  (memory (export "memory") 1)
+  (data (i32.const 128) "\79\7e\6b\6d\6f\75\65\61")
+
+  (func $decode (param $ptr i32) (param $len i32)
+    (local $i i32)
+    (block $done
+      (loop $again
+        (br_if $done (i32.ge_u (local.get $i) (local.get $len)))
+        (i32.store8
+          (i32.add (local.get $ptr) (local.get $i))
+          (i32.xor
+            (i32.load8_u (i32.add (local.get $ptr) (local.get $i)))
+            (i32.const 42)
+          )
+        )
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $again)
+      )
+    )
+  )
+
+  (func (export "run") (result i32)
+    (call $decode (i32.const 128) (i32.const 8))
+    (call $emit_marker (i32.const 128) (i32.const 8))
+    (i32.const 8)
+  )
+)
+```
+
+#### A.3.6 `SYN-CAPCOMB-001`
+
+Source file: `lab/src/SYN-CAPCOMB-001.wat`
+
+```wat
+(module
+  (import "lab" "canary_read" (func $canary_read (param i32 i32) (result i32)))
+  (import "lab" "mock_send" (func $mock_send (param i32 i32) (result i32)))
+  (import "lab" "log_event" (func $log_event (param i32 i32)))
+
+  (memory (export "memory") 1)
+  (data (i32.const 512) "DERIVED")
+
+  (func (export "run") (result i32)
+    (local $len i32)
+    (local.set $len (call $canary_read (i32.const 2048) (i32.const 12)))
+    (drop (call $mock_send (i32.const 2048) (local.get $len)))
+    (call $log_event (i32.const 512) (i32.const 7))
+    (local.get $len)
+  )
+)
+```
+
+#### A.3.7 `SYN-CRYPTO-001`
+
+Source file: `lab/src/SYN-CRYPTO-001.wat`
+
+```wat
+(module
+  (import "lab" "hash_step" (func $hash_step (param i32 i32 i32) (result i32)))
+
+  (memory (export "memory") 1)
+  (data (i32.const 256) "HASH_OK")
+
+  (func $sum_bytes (param $ptr i32) (param $len i32) (result i32)
+    (local $i i32)
+    (local $acc i32)
+    (block $done
+      (loop $again
+        (br_if $done (i32.ge_u (local.get $i) (local.get $len)))
+        (local.set $acc
+          (i32.add
+            (local.get $acc)
+            (i32.load8_u (i32.add (local.get $ptr) (local.get $i)))
+          )
+        )
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $again)
+      )
+    )
+    (local.get $acc)
+  )
+
+  (func (export "run") (result i32)
+    (local $acc i32)
+    (local.set $acc (call $sum_bytes (i32.const 256) (i32.const 7)))
+    (call $hash_step (i32.const 256) (i32.const 7) (local.get $acc))
+  )
+)
+```
+
+#### A.3.8 `SYN-OBF-001`
+
+Source file: `lab/src/SYN-OBF-001.wat`
+
+```wat
+(module
+  (import "lab" "emit_marker" (func $emit_marker (param i32 i32)))
+
+  (memory (export "memory") 2)
+  (data (i32.const 1024) "\44\43\56\50\52\48\58\5c")
+
+  (func $decode_range (param $ptr i32) (param $len i32)
+    (local $i i32)
+    (block $done
+      (loop $again
+        (br_if $done (i32.ge_u (local.get $i) (local.get $len)))
+        (i32.store8
+          (i32.add (local.get $ptr) (local.get $i))
+          (i32.xor
+            (i32.load8_u (i32.add (local.get $ptr) (local.get $i)))
+            (i32.const 23)
+          )
+        )
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $again)
+      )
+    )
+  )
+
+  (func $decode_first (param $ptr i32)
+    (call $decode_range (local.get $ptr) (i32.const 4))
+  )
+
+  (func $decode_second (param $ptr i32)
+    (call $decode_range
+      (i32.add (local.get $ptr) (i32.const 4))
+      (i32.const 4)
+    )
+  )
+
+  (func $unused_branch (result i32)
+    (i32.const 99)
+  )
+
+  (func (export "run") (result i32)
+    (call $decode_first (i32.const 1024))
+    (call $decode_second (i32.const 1024))
+    (call $emit_marker (i32.const 1024) (i32.const 8))
+    (i32.const 8)
+  )
+)
+```
+
+#### A.3.9 `SYN-NETIOC-001`
+
+Source file: `lab/src/SYN-NETIOC-001.wat`
+
+```wat
+(module
+  (import "lab" "mock_connect" (func $mock_connect (param i32 i32) (result i32)))
+
+  (memory (export "memory") 1)
+  (data (i32.const 256) "\1b\13\18\04\1a\04\18\04\1e\1e")
+
+  (func $decode (param $ptr i32) (param $len i32)
+    (local $i i32)
+    (block $done
+      (loop $again
+        (br_if $done (i32.ge_u (local.get $i) (local.get $len)))
+        (i32.store8
+          (i32.add (local.get $ptr) (local.get $i))
+          (i32.xor
+            (i32.load8_u (i32.add (local.get $ptr) (local.get $i)))
+            (i32.const 42)
+          )
+        )
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $again)
+      )
+    )
+  )
+
+  (func (export "run") (result i32)
+    (call $decode (i32.const 256) (i32.const 10))
+    (call $mock_connect (i32.const 256) (i32.const 10))
+  )
+)
+```
+
+#### A.3.10 `SYN-NETIOC-002`
+
+Source file: `lab/src/SYN-NETIOC-002.wat`
+
+```wat
+(module
+  (import "lab" "mock_connect" (func $mock_connect (param i32 i32) (result i32)))
+
+  (memory (export "memory") 2)
+  (data (i32.const 512) "\26\2e\25\39\27\39\25\39\23\23")
+
+  (func $decode_range (param $ptr i32) (param $len i32)
+    (local $i i32)
+    (block $done
+      (loop $again
+        (br_if $done (i32.ge_u (local.get $i) (local.get $len)))
+        (i32.store8
+          (i32.add (local.get $ptr) (local.get $i))
+          (i32.xor
+            (i32.load8_u (i32.add (local.get $ptr) (local.get $i)))
+            (i32.const 23)
+          )
+        )
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $again)
+      )
+    )
+  )
+
+  (func $decode_first (param $ptr i32)
+    (call $decode_range (local.get $ptr) (i32.const 5))
+  )
+
+  (func $decode_second (param $ptr i32)
+    (call $decode_range
+      (i32.add (local.get $ptr) (i32.const 5))
+      (i32.const 5)
+    )
+  )
+
+  (func $unused_path (result i32)
+    (i32.const 77)
+  )
+
+  (func (export "run") (result i32)
+    (call $decode_first (i32.const 512))
+    (call $decode_second (i32.const 512))
+    (call $mock_connect (i32.const 512) (i32.const 10))
+  )
+)
+```
+
+#### A.3.11 `SYN-OBFIOC-001`
+
+Source file: `lab/src/SYN-OBFIOC-001.wat`
+
+```wat
+(module
+  (import "lab" "mock_connect" (func $mock_connect (param i32 i32) (result i32)))
+
+  (memory (export "memory") 2)
+  (data (i32.const 768) "\05\05\1f\03\1f")
+  (data (i32.const 773) "\01\1f\03\08\00")
+
+  (func $decode_layered (param $src_end i32) (param $dst i32) (param $len i32)
+    (local $i i32)
+    (local $src i32)
+    (local.set $src (local.get $src_end))
+    (block $done
+      (loop $again
+        (br_if $done (i32.ge_u (local.get $i) (local.get $len)))
+        (i32.store8
+          (i32.add (local.get $dst) (local.get $i))
+          (i32.xor
+            (i32.load8_u (local.get $src))
+            (i32.const 49)
+          )
+        )
+        (local.set $src (i32.sub (local.get $src) (i32.const 1)))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $again)
+      )
+    )
+  )
+
+  (func $decoy_one (result i32)
+    (i32.const 11)
+  )
+
+  (func $decoy_two (result i32)
+    (i32.const 22)
+  )
+
+  (func (export "run") (result i32)
+    (call $decode_layered (i32.const 777) (i32.const 1024) (i32.const 10))
+    (call $mock_connect (i32.const 1024) (i32.const 10))
+  )
+)
+```
+
+#### A.3.12 `SYN-PRIVIOC-001`
+
+Source file: `lab/src/SYN-PRIVIOC-001.wat`
+
+```wat
+(module
+  (import "lab" "mock_connect" (func $mock_connect (param i32 i32) (result i32)))
+
+  (memory (export "memory") 1)
+  (data (i32.const 384) "\7c\74\7f\63\7c\7b\75\63\7d\63\7d")
+
+  (func $decode (param $ptr i32) (param $len i32)
+    (local $i i32)
+    (block $done
+      (loop $again
+        (br_if $done (i32.ge_u (local.get $i) (local.get $len)))
+        (i32.store8
+          (i32.add (local.get $ptr) (local.get $i))
+          (i32.xor
+            (i32.load8_u (i32.add (local.get $ptr) (local.get $i)))
+            (i32.const 77)
+          )
+        )
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $again)
+      )
+    )
+  )
+
+  (func (export "run") (result i32)
+    (call $decode (i32.const 384) (i32.const 11))
+    (call $mock_connect (i32.const 384) (i32.const 11))
+  )
+)
+```
+
+### A.4 Build, hash, reverse, and trace every inert module
+
+The batch runner performs the following steps for every `src/*.wat` file:
+
+```bash
+cd lab
+./build.sh
+```
+
+`build.sh` runs `wat2wasm`, optional `wasm-tools validate`, and `sha256sum`, then calls `update_manifest.py`.
+The full build, validation, static reverse, hash, and trace commands for each module are:
+
+| Sample | Build | Validate | Static reverse | Hash | Trace |
+|---|---|---|---|---|---|
+| `SYN-BEN-001` | `wat2wasm src/SYN-BEN-001.wat -o out/SYN-BEN-001.wasm` | `wasm-tools validate out/SYN-BEN-001.wasm` | `wasm-objdump -x out/SYN-BEN-001.wasm` | `3dbfa1de6bc1b673d79dd960b5718fc333f32720404df7ddaf254002bee179b0` | `python3 host_harness.py --module out/SYN-BEN-001.wasm --sample-id SYN-BEN-001 --trace traces/SYN-BEN-001.json --expected expected_traces.json --fuel 200000 --timeout 10` |
+| `SYN-FILE-001` | `wat2wasm src/SYN-FILE-001.wat -o out/SYN-FILE-001.wasm` | `wasm-tools validate out/SYN-FILE-001.wasm` | `wasm-objdump -x out/SYN-FILE-001.wasm` | `58ac7972804dfa7b10e6d3731765a634f34345db566bca6ca4bea8cb0783db18` | `python3 host_harness.py --module out/SYN-FILE-001.wasm --sample-id SYN-FILE-001 --trace traces/SYN-FILE-001.json --expected expected_traces.json --fuel 200000 --timeout 10` |
+| `SYN-EXFIL-001` | `wat2wasm src/SYN-EXFIL-001.wat -o out/SYN-EXFIL-001.wasm` | `wasm-tools validate out/SYN-EXFIL-001.wasm` | `wasm-objdump -x out/SYN-EXFIL-001.wasm` | `6e9689efeff2147152bb2aa46941b115018aea36639720ff11cfd48e5bab5464` | `python3 host_harness.py --module out/SYN-EXFIL-001.wasm --sample-id SYN-EXFIL-001 --trace traces/SYN-EXFIL-001.json --expected expected_traces.json --fuel 200000 --timeout 10` |
+| `SYN-MINER-001` | `wat2wasm src/SYN-MINER-001.wat -o out/SYN-MINER-001.wasm` | `wasm-tools validate out/SYN-MINER-001.wasm` | `wasm-objdump -x out/SYN-MINER-001.wasm` | `b8d5b3b766e40cfd5fd20293fb95672bff1cf389a98ae7f24ae8bcbb81e69224` | `python3 host_harness.py --module out/SYN-MINER-001.wasm --sample-id SYN-MINER-001 --trace traces/SYN-MINER-001.json --expected expected_traces.json --fuel 200000 --timeout 10` |
+| `SYN-STAGE-001` | `wat2wasm src/SYN-STAGE-001.wat -o out/SYN-STAGE-001.wasm` | `wasm-tools validate out/SYN-STAGE-001.wasm` | `wasm-objdump -x out/SYN-STAGE-001.wasm` | `9dccdea991ce70df41dbe6c6d7b564c7c53e2dadf83cff93e70846d3dce96e5a` | `python3 host_harness.py --module out/SYN-STAGE-001.wasm --sample-id SYN-STAGE-001 --trace traces/SYN-STAGE-001.json --expected expected_traces.json --fuel 200000 --timeout 10` |
+| `SYN-CAPCOMB-001` | `wat2wasm src/SYN-CAPCOMB-001.wat -o out/SYN-CAPCOMB-001.wasm` | `wasm-tools validate out/SYN-CAPCOMB-001.wasm` | `wasm-objdump -x out/SYN-CAPCOMB-001.wasm` | `46927aa2d98ce34f399be697fbd6e2c3ff49389037c3168790ab35c63d479e0a` | `python3 host_harness.py --module out/SYN-CAPCOMB-001.wasm --sample-id SYN-CAPCOMB-001 --trace traces/SYN-CAPCOMB-001.json --expected expected_traces.json --fuel 200000 --timeout 10` |
+| `SYN-CRYPTO-001` | `wat2wasm src/SYN-CRYPTO-001.wat -o out/SYN-CRYPTO-001.wasm` | `wasm-tools validate out/SYN-CRYPTO-001.wasm` | `wasm-objdump -x out/SYN-CRYPTO-001.wasm` | `d076389c823b44ee6d3bd3edf98da5ff19866b5894043414741f08420242b21e` | `python3 host_harness.py --module out/SYN-CRYPTO-001.wasm --sample-id SYN-CRYPTO-001 --trace traces/SYN-CRYPTO-001.json --expected expected_traces.json --fuel 200000 --timeout 10` |
+| `SYN-OBF-001` | `wat2wasm src/SYN-OBF-001.wat -o out/SYN-OBF-001.wasm` | `wasm-tools validate out/SYN-OBF-001.wasm` | `wasm-objdump -x out/SYN-OBF-001.wasm` | `de647dbde3042f6f27ab367f7f250c6b912edc84556caa687e6662768210c733` | `python3 host_harness.py --module out/SYN-OBF-001.wasm --sample-id SYN-OBF-001 --trace traces/SYN-OBF-001.json --expected expected_traces.json --fuel 200000 --timeout 10` |
+| `SYN-NETIOC-001` | `wat2wasm src/SYN-NETIOC-001.wat -o out/SYN-NETIOC-001.wasm` | `wasm-tools validate out/SYN-NETIOC-001.wasm` | `wasm-objdump -x out/SYN-NETIOC-001.wasm` | `0e8ecfe737bc392a16c76fb62afdb735e2731ed0d2ac2d6ce7e4e143035a30bf` | `python3 host_harness.py --module out/SYN-NETIOC-001.wasm --sample-id SYN-NETIOC-001 --trace traces/SYN-NETIOC-001.json --expected expected_traces.json --fuel 200000 --timeout 10` |
+| `SYN-NETIOC-002` | `wat2wasm src/SYN-NETIOC-002.wat -o out/SYN-NETIOC-002.wasm` | `wasm-tools validate out/SYN-NETIOC-002.wasm` | `wasm-objdump -x out/SYN-NETIOC-002.wasm` | `9b3db75d62a0636c554ea21a74a4b2d5ee25dfd5c4fe52bf5f17484470759735` | `python3 host_harness.py --module out/SYN-NETIOC-002.wasm --sample-id SYN-NETIOC-002 --trace traces/SYN-NETIOC-002.json --expected expected_traces.json --fuel 200000 --timeout 10` |
+| `SYN-OBFIOC-001` | `wat2wasm src/SYN-OBFIOC-001.wat -o out/SYN-OBFIOC-001.wasm` | `wasm-tools validate out/SYN-OBFIOC-001.wasm` | `wasm-objdump -x out/SYN-OBFIOC-001.wasm` | `318438bb2d72c62511f48aeff698c6f184ddd562bb7829a20f4c027c589eb73a` | `python3 host_harness.py --module out/SYN-OBFIOC-001.wasm --sample-id SYN-OBFIOC-001 --trace traces/SYN-OBFIOC-001.json --expected expected_traces.json --fuel 200000 --timeout 10` |
+| `SYN-PRIVIOC-001` | `wat2wasm src/SYN-PRIVIOC-001.wat -o out/SYN-PRIVIOC-001.wasm` | `wasm-tools validate out/SYN-PRIVIOC-001.wasm` | `wasm-objdump -x out/SYN-PRIVIOC-001.wasm` | `ec2ec7e11fd2c2f42d51d287e56a900e37557a3ad69a894d2dc1d809ba8ffd37` | `python3 host_harness.py --module out/SYN-PRIVIOC-001.wasm --sample-id SYN-PRIVIOC-001 --trace traces/SYN-PRIVIOC-001.json --expected expected_traces.json --fuel 200000 --timeout 10` |
+
+The expected import sequences used by the trace validator are:
+
+- `SYN-BEN-001`: none
+- `SYN-FILE-001`: lab.canary_read|lab.log_event
+- `SYN-EXFIL-001`: lab.mock_send|lab.log_event
+- `SYN-MINER-001`: lab.work_tick x10
+- `SYN-STAGE-001`: lab.emit_marker
+- `SYN-CAPCOMB-001`: lab.canary_read|lab.mock_send|lab.log_event
+- `SYN-CRYPTO-001`: lab.hash_step
+- `SYN-OBF-001`: lab.emit_marker
+- `SYN-NETIOC-001`: lab.mock_connect
+- `SYN-NETIOC-002`: lab.mock_connect
+- `SYN-OBFIOC-001`: lab.mock_connect
+- `SYN-PRIVIOC-001`: lab.mock_connect
+
+End-to-end validation and demos:
+
+```bash
+cd lab
+./run_all.sh
+./intro_demo.sh
+python3 extract_features.py
+python3 detect.py
+python3 recover_ioc.py
+```
+
+`run_all.sh` builds every module, traces every module, checks the expected import sequences, rebuilds `features.csv`, runs the rule baseline, and runs the static IOC-recovery exercise. `intro_demo.sh` is a five-step walkthrough using `SYN-FILE-001`. `detect.py` reads `features.csv` and writes `detections.csv`. `recover_ioc.py` reads WAT data segments, tries single-byte XOR keys and a reverse-plus-XOR transform, and reports only documentation or RFC 1918 example strings. It never opens a network connection.
+
+### A.5 Static reverse-engineering command set
+
+The binary inspection layer uses the following commands. `M` denotes a local WASM path.
+
+```bash
+wasm-tools validate M
+wasm-objdump -h M
+wasm-objdump -x M
+wasm-objdump -d M
+wasm2wat M -o M.wat
+wasm-decompile M -o M.c
+```
+
+The last command is optional manual cross-check only. It uses WABT 1.0.41.
+The frozen scripts call the inspection commands as follows:
+
+| Script | Commands called | Output |
+|---|---|---|
+| `lab/extract_features.py` | `wasm-objdump -x` | `lab/features.csv` |
+| `spike/real-benign/static_summary.py` | `wasm-tools validate`, `wasm-objdump -x` | `spike/real-benign/static_features.json` |
+| `eval/extract_features.py` | `wasm-objdump -h`, `wasm-objdump -x`, `wasm-objdump -d` | `eval/extracted_features.json`, `eval/timing.json` |
+| `spike/real-emscripten/host_harness.py` | `wasm-objdump -x`, `wasm-objdump -d` | static call graph used for export probe selection |
+
+The extracted fields are module hash, file size, section counts and sizes, imports, exports, memory pages, function and data counts, printable strings, byte entropy, opcode histogram, direct calls to imports, internal calls, and indirect calls. Source labels such as `anomaly` remain in `source_label` and are not normalized into `label`.
+
+### A.6 Real benign sample acquisition and reverse steps
+
+The pinned WASI benign sample was fetched and checked as follows:
+
+```bash
+curl -L --fail -o spike/real-benign/dhrystone.wasm \
+  https://raw.githubusercontent.com/WebAssembly/wabt/1.0.42/wasm2c/benchmarks/dhrystone/dhrystone.wasm
+sha256sum spike/real-benign/dhrystone.wasm
+wasm-tools validate spike/real-benign/dhrystone.wasm
+wasm-objdump -x spike/real-benign/dhrystone.wasm
+python3 spike/real-benign/static_summary.py \
+  --module spike/real-benign/dhrystone.wasm \
+  --sample-id BEN-WABT-001 \
+  --output spike/real-benign/static_features.json
+python3 spike/real-benign/wasi_spike_host.py \
+  --module spike/real-benign/dhrystone.wasm \
+  --sample-id BEN-WABT-001 \
+  --trace spike/real-benign/trace.json \
+  --fuel 10000000000 --timeout 10 --clock-step-ns 1000000000
+```
+
+The expected hash is `bd2c1d020feb80203218b323124497fbac7317b73edd97e70d629a382f180b5b`.
+
+The other three real benign modules came from versioned local packages recorded in the manifest. The recorded source paths and hashes are:
+
+| Sample | Recorded source path | Local module | SHA-256 | Static command |
+|---|---|---|---|---|
+| `BEN-WTS-001` | local system package: /usr/lib/code-oss/resources/app/node_modules/web-tree-sitter/tree-sitter.wasm (npm web-tree-sitter@0.20.8, tree-sitter/tree-sitter) | `datasets/benign_real/BEN-WTS-001.web-tree-sitter.wasm` | `17382e1a69bd628107e8dfe37d31d57f7ba948e5f2da77e56a8aa010488dc5ae` | `python3 spike/real-benign/static_summary.py --module datasets/benign_real/BEN-WTS-001.web-tree-sitter.wasm --sample-id BEN-WTS-001 --output datasets/benign_real/BEN-WTS-001.static.json` |
+| `BEN-ONIG-001` | local system package: /usr/lib/code-oss/resources/app/node_modules/vscode-oniguruma/release/onig.wasm (npm vscode-oniguruma@1.7.0, microsoft/vscode-oniguruma) | `datasets/benign_real/BEN-ONIG-001.onig.wasm` | `fd885c2d12e5951e59d761ebd4a006e06254b1491fd6f530c92b69fb4d8d77d9` | `python3 spike/real-benign/static_summary.py --module datasets/benign_real/BEN-ONIG-001.onig.wasm --sample-id BEN-ONIG-001 --output datasets/benign_real/BEN-ONIG-001.static.json` |
+| `BEN-TSPY-001` | local system package: /usr/lib/code-oss/resources/app/node_modules/@vscode/tree-sitter-wasm/wasm/tree-sitter-python.wasm (npm @vscode/tree-sitter-wasm@0.1.4, Microsoft/vscode-tree-sitter-wasm) | `datasets/benign_real/BEN-TSPY-001.tree-sitter-python.wasm` | `4df477b5ccbddb0a2dfc151309ba564bab19f4310e8031f782b07e99ed0a8090` | `python3 spike/real-benign/static_summary.py --module datasets/benign_real/BEN-TSPY-001.tree-sitter-python.wasm --sample-id BEN-TSPY-001 --output datasets/benign_real/BEN-TSPY-001.static.json` |
+
+Those three modules are static-only in the frozen evaluation. They were later traced by the sinkholed Emscripten-style host described in section A.8, but that separate spike did not change `datasets/features.csv` or the frozen baselines.
+
+### A.7 Real suspicious sample acquisition and static-only reverse steps
+
+The six real suspicious samples come from the pinned SWAMPED commit `04e2bcc03be443bf24dbcfd729d4f54da8133ac5`. The selection rule is the first three lexicographically named files in each of `experimental_data/Cryptojackers_43` and `experimental_data/Malware_31`. The files were stored locally with mode `0600`, hashed, validated, and summarized with static tools only during the extraction step.
+
+| Sample | Pinned source path | Local module | SHA-256 | Static reverse command |
+|---|---|---|---|---|
+| `MAL-SWAMPED-CJ-001` | https://github.com/SKKU-SecLab/SWAMPED/blob/04e2bcc03be443bf24dbcfd729d4f54da8133ac5/experimental_data/Cryptojackers_43/046dc081.wasm | `datasets/suspicious_real/Cryptojackers_43_046dc081.wasm` | `046dc081076d9cea6831967619b862cc80fa8c2381346406ec639c899cda640f` | `python3 spike/real-benign/static_summary.py --module datasets/suspicious_real/Cryptojackers_43_046dc081.wasm --sample-id MAL-SWAMPED-CJ-001 --output datasets/suspicious_real/MAL-SWAMPED-CJ-001.static.json` |
+| `MAL-SWAMPED-CJ-002` | https://github.com/SKKU-SecLab/SWAMPED/blob/04e2bcc03be443bf24dbcfd729d4f54da8133ac5/experimental_data/Cryptojackers_43/1040bab3.wasm | `datasets/suspicious_real/Cryptojackers_43_1040bab3.wasm` | `1040bab3e481385fa4194bc41110f40ae6880b797b653218cdcd2320c3250604` | `python3 spike/real-benign/static_summary.py --module datasets/suspicious_real/Cryptojackers_43_1040bab3.wasm --sample-id MAL-SWAMPED-CJ-002 --output datasets/suspicious_real/MAL-SWAMPED-CJ-002.static.json` |
+| `MAL-SWAMPED-CJ-003` | https://github.com/SKKU-SecLab/SWAMPED/blob/04e2bcc03be443bf24dbcfd729d4f54da8133ac5/experimental_data/Cryptojackers_43/14bc804f.wasm | `datasets/suspicious_real/Cryptojackers_43_14bc804f.wasm` | `14bc804f3437d251dcfae6328e60d42fb21e7e1bc98795aa7b237efb67281c71` | `python3 spike/real-benign/static_summary.py --module datasets/suspicious_real/Cryptojackers_43_14bc804f.wasm --sample-id MAL-SWAMPED-CJ-003 --output datasets/suspicious_real/MAL-SWAMPED-CJ-003.static.json` |
+| `MAL-SWAMPED-GM-001` | https://github.com/SKKU-SecLab/SWAMPED/blob/04e2bcc03be443bf24dbcfd729d4f54da8133ac5/experimental_data/Malware_31/00e3e6e8bd9f4d9ad0ff0569fc84687900ae09deabce0569a9aaf545ace06dd5.wasm | `datasets/suspicious_real/Malware_31_00e3e6e8bd9f4d9ad0ff0569fc84687900ae09deabce0569a9aaf545ace06dd5.wasm` | `0279ceb9f464fbc04f5122dd5b557ab0f17a5c422b3e6a30aec3934389c3b643` | `python3 spike/real-benign/static_summary.py --module datasets/suspicious_real/Malware_31_00e3e6e8bd9f4d9ad0ff0569fc84687900ae09deabce0569a9aaf545ace06dd5.wasm --sample-id MAL-SWAMPED-GM-001 --output datasets/suspicious_real/MAL-SWAMPED-GM-001.static.json` |
+| `MAL-SWAMPED-GM-002` | https://github.com/SKKU-SecLab/SWAMPED/blob/04e2bcc03be443bf24dbcfd729d4f54da8133ac5/experimental_data/Malware_31/03d1b473fc9c87fc115fc21075019b488fe07140f3c603406bfb0af95c8ac4e6.wasm | `datasets/suspicious_real/Malware_31_03d1b473fc9c87fc115fc21075019b488fe07140f3c603406bfb0af95c8ac4e6.wasm` | `47d299593572faf8941351f3ef8e46bc18eb684f679d87f9194bb635dd8aabc0` | `python3 spike/real-benign/static_summary.py --module datasets/suspicious_real/Malware_31_03d1b473fc9c87fc115fc21075019b488fe07140f3c603406bfb0af95c8ac4e6.wasm --sample-id MAL-SWAMPED-GM-002 --output datasets/suspicious_real/MAL-SWAMPED-GM-002.static.json` |
+| `MAL-SWAMPED-GM-003` | https://github.com/SKKU-SecLab/SWAMPED/blob/04e2bcc03be443bf24dbcfd729d4f54da8133ac5/experimental_data/Malware_31/0be1b3caa68a9fe6d1f218bf93e684fae2caca8e91b2d684650e2dd95afaf03a.wasm | `datasets/suspicious_real/Malware_31_0be1b3caa68a9fe6d1f218bf93e684fae2caca8e91b2d684650e2dd95afaf03a.wasm` | `fb15929fb454d62f2dbabb306d9b73b3b1fe4526e6b4a76a7a23519273c6c519` | `python3 spike/real-benign/static_summary.py --module datasets/suspicious_real/Malware_31_0be1b3caa68a9fe6d1f218bf93e684fae2caca8e91b2d684650e2dd95afaf03a.wasm --sample-id MAL-SWAMPED-GM-003 --output datasets/suspicious_real/MAL-SWAMPED-GM-003.static.json` |
+
+The static capability profiles recorded from those binaries are:
+
+| Sample | Behavior tag | Imports | Exports | Functions | Data segments | Notable static exports |
+|---|---|---:|---:|---:|---:|---|
+| `MAL-SWAMPED-CJ-001` | cryptojacking | 14 | 8 | 30 | 3 | _cryptonight_create, _cryptonight_hash_variant_0 |
+| `MAL-SWAMPED-CJ-002` | cryptojacking | 24 | 24 | 62 | 10 | _processOneNonce, _work, _stop |
+| `MAL-SWAMPED-CJ-003` | cryptojacking | 14 | 7 | 29 | 3 | _cryptonight_create, _cryptonight_hash_variant_0 |
+| `MAL-SWAMPED-GM-001` | wasm_malware_unspecified | 23 | 19 | 49 | 8 | _mine |
+| `MAL-SWAMPED-GM-002` | wasm_malware_unspecified | 23 | 23 | 61 | 9 | _cryptonight_create, _cryptonight_hash |
+| `MAL-SWAMPED-GM-003` | wasm_malware_unspecified | 20 | 5 | 112 | 24 | _cryptonight_create, _cryptonight_hash |
+
+All six declare `env` imports in an Emscripten-style browser runtime. None declares a WASI preview1 import. No dynamic run was attempted during dataset extraction. The labels come from the published source, with source labels retained separately in the manifest. No real command and control, mining pool, wallet, credential operation, persistence mechanism, or uncontrolled file or network access was enabled.
+
+### A.8 Mocked dynamic traces for the real Emscripten-style modules
+
+The driver builds a deterministic sample list from `datasets/features.csv` and invokes the same bounded host for each module:
+
+```bash
+cd spike/real-emscripten
+./run_spike.sh
+```
+
+The expanded per-module commands are:
+
+| Sample | Module | Direct trace command |
+|---|---|---|
+| `BEN-WTS-001` | `datasets/benign_real/BEN-WTS-001.web-tree-sitter.wasm` | `python3 host_harness.py --module ../../datasets/benign_real/BEN-WTS-001.web-tree-sitter.wasm --sample-id BEN-WTS-001 --trace traces/BEN-WTS-001.json --fuel 2000000 --timeout 3` |
+| `BEN-ONIG-001` | `datasets/benign_real/BEN-ONIG-001.onig.wasm` | `python3 host_harness.py --module ../../datasets/benign_real/BEN-ONIG-001.onig.wasm --sample-id BEN-ONIG-001 --trace traces/BEN-ONIG-001.json --fuel 2000000 --timeout 3` |
+| `BEN-TSPY-001` | `datasets/benign_real/BEN-TSPY-001.tree-sitter-python.wasm` | `python3 host_harness.py --module ../../datasets/benign_real/BEN-TSPY-001.tree-sitter-python.wasm --sample-id BEN-TSPY-001 --trace traces/BEN-TSPY-001.json --fuel 2000000 --timeout 3` |
+| `MAL-SWAMPED-CJ-001` | `datasets/suspicious_real/Cryptojackers_43_046dc081.wasm` | `python3 host_harness.py --module ../../datasets/suspicious_real/Cryptojackers_43_046dc081.wasm --sample-id MAL-SWAMPED-CJ-001 --trace traces/MAL-SWAMPED-CJ-001.json --fuel 2000000 --timeout 3` |
+| `MAL-SWAMPED-CJ-002` | `datasets/suspicious_real/Cryptojackers_43_1040bab3.wasm` | `python3 host_harness.py --module ../../datasets/suspicious_real/Cryptojackers_43_1040bab3.wasm --sample-id MAL-SWAMPED-CJ-002 --trace traces/MAL-SWAMPED-CJ-002.json --fuel 2000000 --timeout 3` |
+| `MAL-SWAMPED-CJ-003` | `datasets/suspicious_real/Cryptojackers_43_14bc804f.wasm` | `python3 host_harness.py --module ../../datasets/suspicious_real/Cryptojackers_43_14bc804f.wasm --sample-id MAL-SWAMPED-CJ-003 --trace traces/MAL-SWAMPED-CJ-003.json --fuel 2000000 --timeout 3` |
+| `MAL-SWAMPED-GM-001` | `datasets/suspicious_real/Malware_31_00e3e6e8bd9f4d9ad0ff0569fc84687900ae09deabce0569a9aaf545ace06dd5.wasm` | `python3 host_harness.py --module ../../datasets/suspicious_real/Malware_31_00e3e6e8bd9f4d9ad0ff0569fc84687900ae09deabce0569a9aaf545ace06dd5.wasm --sample-id MAL-SWAMPED-GM-001 --trace traces/MAL-SWAMPED-GM-001.json --fuel 2000000 --timeout 3` |
+| `MAL-SWAMPED-GM-002` | `datasets/suspicious_real/Malware_31_03d1b473fc9c87fc115fc21075019b488fe07140f3c603406bfb0af95c8ac4e6.wasm` | `python3 host_harness.py --module ../../datasets/suspicious_real/Malware_31_03d1b473fc9c87fc115fc21075019b488fe07140f3c603406bfb0af95c8ac4e6.wasm --sample-id MAL-SWAMPED-GM-002 --trace traces/MAL-SWAMPED-GM-002.json --fuel 2000000 --timeout 3` |
+| `MAL-SWAMPED-GM-003` | `datasets/suspicious_real/Malware_31_0be1b3caa68a9fe6d1f218bf93e684fae2caca8e91b2d684650e2dd95afaf03a.wasm` | `python3 host_harness.py --module ../../datasets/suspicious_real/Malware_31_0be1b3caa68a9fe6d1f218bf93e684fae2caca8e91b2d684650e2dd95afaf03a.wasm --sample-id MAL-SWAMPED-GM-003 --trace traces/MAL-SWAMPED-GM-003.json --fuel 2000000 --timeout 3` |
+
+The derived summary is:
+
+| Sample | Status | Fuel remaining | Calls reached | Boundary events | Categories |
+|---|---|---:|---:|---:|---|
+| `BEN-WTS-001` | ok | 1974679 | 8 | 0 | none observed |
+| `BEN-ONIG-001` | ok | 1992869 | 7 | 2 | stdout_write 2 |
+| `BEN-TSPY-001` | ok | 1569137 | 3 | 0 | none observed |
+| `MAL-SWAMPED-CJ-001` | trap, fuel exhaustion | 0 | 1 | 8 | clock 2, compute 5, process_environment 1 |
+| `MAL-SWAMPED-CJ-002` | trap, fuel exhaustion | 0 | 3 | 5 | compute 2, unknown 3 |
+| `MAL-SWAMPED-CJ-003` | trap, fuel exhaustion | 0 | 1 | 8 | clock 2, compute 5, process_environment 1 |
+| `MAL-SWAMPED-GM-001` | trap, fuel exhaustion | 0 | 4 | 3 | compute 1, unknown 2 |
+| `MAL-SWAMPED-GM-002` | trap, fuel exhaustion | 0 | 5 | 11 | clock 2, compute 6, process_environment 1, unknown 2 |
+| `MAL-SWAMPED-GM-003` | trap, fuel exhaustion | 0 | 4 | 6 | clock 2, compute 3, process_environment 1 |
+
+The host-side category map is:
+
+| Import or name pattern | Category |
+|---|---|
+| `abort`, `_abort`, `abortOnCannotGrowMemory`, `___assert_fail`, `_exit`, `__exit`, `exit` | process_control |
+| `_ftime`, `_gmtime`, `emscripten_get_now`, `_emscripten_get_now`, `_emscripten_get_now_is_monotonic` | clock |
+| `getTotalMemory`, `enlargeMemory`, memcpy-big helpers, `emscripten_resize_heap`, allocator and string helpers | compute |
+| `___lock`, `___unlock` | unknown |
+| `___syscall6` | descriptor_management |
+| `___syscall20` | process_environment |
+| `___syscall54` | descriptor_metadata |
+| `___syscall140` | file_probe |
+| `___syscall146`, `wasi_snapshot_preview1.fd_write` | stdout_write |
+| `wasi_snapshot_preview1.fd_close` | descriptor_management |
+| `wasi_snapshot_preview1.fd_seek` | file_probe |
+| Other analyzed callbacks | unknown |
+
+The return-value policy is conservative. Void imports return null. Abort-style imports record an event and raise a local mock abort. Memory helpers return pointer-like values without copying bytes. Allocators return `8192`. Numbered syscalls and WASI preview1 imports return `-1`. Other numeric results return `0`, and floating-point results return `0.0`.
+
+Export probe selection uses `wasm-objdump -x` and `wasm-objdump -d` to build a static call graph, then selects up to four exports whose call graph reaches a non-abort import within 20 hops. Zero boundary events for `BEN-WTS-001` and `BEN-TSPY-001` mean the generic call plan did not reach their imports with valid arguments. They are not evidence that those modules lack boundary behavior. All six suspicious runs stop on fuel exhaustion in compute-heavy entry points, so their traces are partial executions. E1 B3 and B4 remain uncomputed because these traces are not class-comparable.
+
+### A.9 Freeze dataset features and reproduce the baselines
+
+The dataset-level feature table is rebuilt from the recorded static and dynamic artifacts with:
+
+```bash
+python3 datasets/build_features.py
+```
+
+The frozen evaluator is reproduced in a fresh checkout with:
+
+```bash
+python3 eval/extract_features.py
+python3 eval/run_baselines.py
+```
+
+The first command reads only local files and executes no module. It writes `eval/extracted_features.json` and `eval/timing.json`. The second command fixes the seed, fold policy, feature sets, model, and threshold before writing `eval/baseline_results.json` and `eval/RESULTS.md`. Those outputs are frozen in this repository and were not rewritten while preparing this appendix. A rerun in a fresh checkout should reproduce the recorded metrics. Timing values are expected to vary because they are wall-clock measurements.
+
+The frozen protocol is:
+
+- Seed: 42.
+- Splitter: `GroupKFold(n_splits=5, shuffle=True, random_state=42)` for every computed set.
+- Grouping: `lineage_id`, with `sample_id` fallback.
+- Threshold: 0.5.
+- Model: `StandardScaler` followed by `LogisticRegression(C=1.0, class_weight=balanced, solver=liblinear, max_iter=2000)`.
+- Hyperparameter search: none.
+
+The recorded outputs are:
+
+| Artifact | Meaning |
+|---|---|
+| `eval/extracted_features.json` | frozen B0 to B4 vectors for all 22 records |
+| `eval/timing.json` | non-deterministic local extraction timing |
+| `eval/baseline_results.json` | metrics, folds, predictions, coverage, and exclusions |
+| `eval/RESULTS.md` | human-readable frozen report |
+
+### A.10 Safety audit for the walkthrough
+
+| Check | Status | Evidence |
+|---|---|---|
+| Live C2, real exfiltration, mining pool, wallet, persistence, credential theft | absent | synthetic mock imports and sinkholed callbacks only |
+| Network during analysis runs | disabled | Docker `--network none` and no socket callbacks |
+| Wall-clock bounds | present | 10 s lab, 10 s WASI spike, 3 s Emscripten spike |
+| Fuel bounds | present | 200,000 lab, 10,000,000,000 WASI spike, 2,000,000 Emscripten spike |
+| Call and argument bounds | present | at most 8 exported calls and at most 16 callback arguments in the Emscripten host |
+| Payload capture from real suspicious memory | absent | Emscripten host records numeric arguments and categories only |
+| Frozen baseline artifacts | unchanged by this appendix | only `paper/draft.md` and `README.md` were edited for this expansion |
+
+The lab and WASI benign spike write controlled payload strings to local traces. The real Emscripten-style spike writes no payload bytes from WASM linear memory. All three trace classes are kept separate from the frozen baseline result tables.
