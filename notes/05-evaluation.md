@@ -245,10 +245,12 @@ The split rule was finalized as `GroupKFold(n_splits=5, shuffle=True, random_sta
 | E4 | B2 | 0.900 | 0.500 | 9 TP, 1 FP, 1 FN, 1 TN |
 | E4 | B3, B4 | 0.889 each | 0.000 | 8 TP, 2 FN, 2 TN, inert lab only |
 
-Coverage was 22/22 static hash matches and validation passes. Thirteen dynamic traces were available, all from the inert lab and the WASI benign spike. No real suspicious sample has a dynamic trace, so E1 B3 and E1 B4 were not computed. The harness matched 12/12 expected synthetic traces.
+Coverage was 22/22 static hash matches and validation passes. Thirteen dynamic traces were available, all from the inert lab and the WASI benign spike. No real suspicious trace was part of the frozen evaluation, so E1 B3 and E1 B4 were not computed. The harness matched 12/12 expected synthetic traces.
 
 The real-sample comparison does not show an advantage for static capability features over the simpler baselines in this run. E1 B2 is 0.143 F1 below B1 and 0.052 below B0. This is a clear negative finding under the current ten-sample, static-only, cryptojacking-skewed subset. It is not evidence that capability-boundary features cannot work in a larger or dynamically traced corpus. E1 B1 perfect separation on ten samples and six suspicious lineages is descriptive and should not be generalized.
 
 The hybrid configuration also shows no gain in the controlled sets. E3 B4 equals B2 and B3. E4 B4 is 0.011 below B2 and equal to B3. These results validate the harness but do not answer whether hybrid analysis improves detection on real suspicious modules. The improvement question remains open until a safe mocked host can produce comparable dynamic traces for real samples.
 
 Timing values are non-deterministic and are kept in `eval/timing.json` outside the frozen feature file. Confusion matrices, fold counts, per-sample predictions, and machine-readable metrics are in `eval/baseline_results.json`. The human-readable report is `eval/RESULTS.md`.
+
+A later mocked Emscripten spike traced the six suspicious modules and three benign Emscripten-style modules under a sinkholed host, but it did not produce class-comparable coverage. The suspicious runs are fuel-truncated, one benign module reaches two events, and two benign modules reach none. The frozen evaluation was not changed, and E1 B3 and B4 remain uncomputed. Details are in `spike/real-emscripten/README.md` and `spike/real-emscripten/summary.json`.

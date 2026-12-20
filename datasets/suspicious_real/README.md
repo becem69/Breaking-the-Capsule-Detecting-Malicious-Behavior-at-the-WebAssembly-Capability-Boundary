@@ -1,4 +1,4 @@
-# Real suspicious subset (static only)
+# Real suspicious subset (frozen dataset static only)
 
 This directory holds a small, lineage-clean subset of real suspicious WASM binaries selected from SWAMPED. All six files are original samples from the published 74-sample set. No perturbed variants were selected. `datasets/manifest.csv` is the authoritative record for hashes, labels, lineage IDs, and confidence.
 
@@ -28,10 +28,10 @@ The SWAMPED paper reports 43 cryptojacker binaries and 31 WasmBench-Malware bina
 
 Every file was downloaded over HTTPS from the pinned commit, stored locally with mode `0600`, hashed with SHA-256, validated with `wasm-tools validate`, and summarized with `spike/real-benign/static_summary.py`. All six validated. The JSON summaries are `MAL-SWAMPED-*.static.json` in this directory.
 
-All six declare `env` imports in an Emscripten-style browser runtime. None declares a WASI preview1 import. No dynamic run was attempted. A correct mocked host would need to supply Emscripten allocators, memory, table, time, lock, syscall, and callback stubs. Until that host exists, these samples are static-only and are marked `dynamic_available=no` in `datasets/features.csv`.
+All six declare `env` imports in an Emscripten-style browser runtime. None declares a WASI preview1 import. No dynamic run was attempted in the extraction step. A mocked host would need to supply Emscripten allocators, memory, table, time, lock, syscall, and callback stubs. These samples remain `dynamic_available=no` in `datasets/features.csv` because that field describes the frozen evaluation, not later separate spikes.
 
 ## Safety boundary
 
-No sample in this directory was executed. No live command and control, network endpoint, mining pool, wallet, credential operation, persistence mechanism, real file write, or process spawn was contacted or enabled. Static tools read the bytes and emit local JSON only. Any future dynamic work must use a dedicated mocked or sinkholed host with fuel and wall-clock limits, and must be recorded as a separate experiment.
+No sample in this directory was executed during extraction. No live command and control, network endpoint, mining pool, wallet, credential operation, persistence mechanism, real file write, or process spawn was contacted or enabled. Static tools read the bytes and emit local JSON only. A later separate spike executed the six modules only inside the sinkholed host in `spike/real-emscripten/`, with fuel and wall-clock limits and no payload capture. That spike is documented independently and did not change `datasets/features.csv` or the frozen evaluation.
 
 Real suspicious results are reported separately from real benign results, controls, and inert synthetic samples. The `group` column in `datasets/features.csv` is `suspicious_real` for these six rows.

@@ -1,0 +1,99 @@
+[
+  {
+    "sample_id": "BEN-WTS-001",
+    "status": "ok",
+    "calls": 8,
+    "events": 0,
+    "fuel_remaining": 1974679,
+    "categories": {}
+  },
+  {
+    "sample_id": "BEN-ONIG-001",
+    "status": "ok",
+    "calls": 7,
+    "events": 2,
+    "fuel_remaining": 1992869,
+    "categories": {
+      "stdout_write": 2
+    }
+  },
+  {
+    "sample_id": "BEN-TSPY-001",
+    "status": "ok",
+    "calls": 3,
+    "events": 0,
+    "fuel_remaining": 1569137,
+    "categories": {}
+  },
+  {
+    "sample_id": "MAL-SWAMPED-CJ-001",
+    "status": "trap",
+    "calls": 1,
+    "events": 8,
+    "fuel_remaining": 0,
+    "categories": {
+      "clock": 2,
+      "compute": 5,
+      "process_environment": 1
+    }
+  },
+  {
+    "sample_id": "MAL-SWAMPED-CJ-002",
+    "status": "trap",
+    "calls": 3,
+    "events": 5,
+    "fuel_remaining": 0,
+    "categories": {
+      "compute": 2,
+      "unknown": 3
+    }
+  },
+  {
+    "sample_id": "MAL-SWAMPED-CJ-003",
+    "status": "trap",
+    "calls": 1,
+    "events": 8,
+    "fuel_remaining": 0,
+    "categories": {
+      "clock": 2,
+      "compute": 5,
+      "process_environment": 1
+    }
+  },
+  {
+    "sample_id": "MAL-SWAMPED-GM-001",
+    "status": "trap",
+    "calls": 4,
+    "events": 3,
+    "fuel_remaining": 0,
+    "categories": {
+      "compute": 1,
+      "unknown": 2
+    }
+  },
+  {
+    "sample_id": "MAL-SWAMPED-GM-002",
+    "status": "trap",
+    "calls": 5,
+    "events": 11,
+    "fuel_remaining": 0,
+    "categories": {
+      "clock": 2,
+      "compute": 6,
+      "process_environment": 1,
+      "unknown": 2
+    }
+  },
+  {
+    "sample_id": "MAL-SWAMPED-GM-003",
+    "status": "trap",
+    "calls": 4,
+    "events": 6,
+    "fuel_remaining": 0,
+    "categories": {
+      "clock": 2,
+      "compute": 3,
+      "process_environment": 1
+    }
+  }
+]

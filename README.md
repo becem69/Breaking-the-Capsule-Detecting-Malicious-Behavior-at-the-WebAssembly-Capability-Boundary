@@ -252,16 +252,24 @@ The gap between 8 declared and 5 exercised imports supports the hybrid static an
 
 ## Frozen baseline evaluation
 
-`eval/` records the frozen feature extraction and baseline run on the 22-row manifest. Every computed experiment uses `GroupKFold(n_splits=5, shuffle=True, random_state=42)` with `lineage_id` grouping. E1 uses the ten real samples and computes B0, B1, and B2 only. E3 and E4 use inert synthetic and control modules for harness validation and compute B2, B3, and B4. Real suspicious samples were never executed.
+`eval/` records the frozen feature extraction and baseline run on the 22-row manifest. Every computed experiment uses `GroupKFold(n_splits=5, shuffle=True, random_state=42)` with `lineage_id` grouping. E1 uses the ten real samples and computes B0, B1, and B2 only. E3 and E4 use inert synthetic and control modules for harness validation and compute B2, B3, and B4. In the frozen evaluation, real suspicious samples were processed statically only.
 
 - E1 real subset: B0 F1 0.909, B1 F1 1.000, B2 F1 0.857 with false positive rate 0.500.
 - E2 false positive stress: 2 alerts on 6 negative-only samples at threshold 0.5.
 - E3 inert lab: B2, B3, and B4 each F1 0.923.
 - E4 robustness on inert variants: B2 F1 0.900, B3 and B4 each F1 0.889.
 - Harness validation: 12/12 expected synthetic traces matched.
-- Coverage: 22/22 static hash checks and validation passes, 13 dynamic traces available, and no real suspicious trace.
+- Coverage: 22/22 static hash checks and validation passes, 13 dynamic traces in the frozen evaluation, and no frozen real suspicious trace.
 
-These are descriptive feasibility results. E1 has only ten samples and six suspicious lineages, all static-only. The hybrid result comes from inert synthetic modules and is harness validation, not evidence of real-world malware detection. E1 B3 and B4 are not computed. See `eval/RESULTS.md` and `eval/baseline_results.json` for fold counts, confusion matrices, timing, and limits.
+These are descriptive feasibility results. E1 has only ten samples and six suspicious lineages, all static-only in the frozen run. The hybrid result comes from inert synthetic modules and is harness validation, not evidence of real-world malware detection. E1 B3 and B4 are not computed. See `eval/RESULTS.md` and `eval/baseline_results.json` for fold counts, confusion matrices, timing, and limits.
+
+## Mocked Emscripten host spike
+
+`spike/real-emscripten/` adds a sinkholed mocked host for the six real suspicious modules and three real benign Emscripten-style modules. It runs with Docker `--network none`, fuel and wall-clock limits, no WASI host, and no payload capture. All nine modules were traced.
+
+The six suspicious runs are fuel-truncated during compute-heavy entry points and record 3 to 11 boundary events. `BEN-ONIG-001` records 2 events. `BEN-WTS-001` and `BEN-TSPY-001` record 0 events because the generic call plan did not reach their imports.
+
+The traces are not comparable across classes, so E1 B3 and B4 remain uncomputed and no frozen output was changed. The spike establishes that a safe host exists, but comparable dynamic evidence still needs project-specific wiring or class-balanced call plans. See `spike/real-emscripten/README.md`, `spike/real-emscripten/HOST_MAP.md`, and `spike/real-emscripten/summary.json`.
 
 ## Working rule
 

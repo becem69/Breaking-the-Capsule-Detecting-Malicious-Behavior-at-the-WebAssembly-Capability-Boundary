@@ -2,7 +2,7 @@
 
 ## Scope of this step
 
-Step 4 merged verified static and dynamic capability features into one dataset-level table. The safe subset used previously pinned real benign samples and the inert synthetic lab. A later addition brought in six real suspicious samples from a pinned SWAMPED commit under an explicit authorization for real malicious research sample handling. Those six samples were processed statically only. They were never executed.
+Step 4 merged verified static and dynamic capability features into one dataset-level table. The safe subset used previously pinned real benign samples and the inert synthetic lab. A later addition brought in six real suspicious samples from a pinned SWAMPED commit under an explicit authorization for real malicious research sample handling. Those six samples were processed statically only in that extraction step. A later separate spike executed them only inside a sinkholed mocked Emscripten host, as documented in `spike/real-emscripten/README.md`.
 
 The remaining candidate pools in `datasets/candidates.csv`, including WasmMal originals and the wider SWAMPED set, are still metadata-only. No perturbed variants were selected.
 
