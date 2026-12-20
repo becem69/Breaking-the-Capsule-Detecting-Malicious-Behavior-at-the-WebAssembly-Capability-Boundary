@@ -209,6 +209,7 @@ Create `notes/feasibility-note.md` (1-2 pages max) with this structure:
 - [x] Run a tooling spike: pick one benign WASM and one test WASM, extract imports/exports/memory and log host/WASI calls. The benign sample is `BEN-WABT-001`, a pinned WABT 1.0.42 Dhrystone WASI binary; the test samples are the 12 inert lab modules. See `spike/real-benign/`.
 - [x] Draft the 1-page feasibility note for Dr. Haifa.
 - [x] Decide go/no-go: continue with WASM, or fallback to Mach-O triage. Decision: conditional GO for a scoped WASI-first feasibility study; see `notes/06-go-no-go.md` for evidence, required conditions, and no-go triggers.
+- [x] Draft the feasibility paper from the frozen evidence. See `paper/draft.md`.
 
 ## Practical lab exercises (inert synthetic)
 
@@ -270,6 +271,10 @@ These are descriptive feasibility results. E1 has only ten samples and six suspi
 The six suspicious runs are fuel-truncated during compute-heavy entry points and record 3 to 11 boundary events. `BEN-ONIG-001` records 2 events. `BEN-WTS-001` and `BEN-TSPY-001` record 0 events because the generic call plan did not reach their imports.
 
 The traces are not comparable across classes, so E1 B3 and B4 remain uncomputed and no frozen output was changed. The spike establishes that a safe host exists, but comparable dynamic evidence still needs project-specific wiring or class-balanced call plans. See `spike/real-emscripten/README.md`, `spike/real-emscripten/HOST_MAP.md`, and `spike/real-emscripten/summary.json`.
+
+## Paper draft
+
+`paper/draft.md` is a full feasibility-paper draft grounded in the frozen evaluation and the two spikes. It reports the negative static-capability finding on E1, the inert-only hybrid validation, the coverage numbers, and the non-comparable dynamic gate. No result is invented and real and synthetic evidence stay separate.
 
 ## Working rule
 
