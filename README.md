@@ -171,6 +171,7 @@ Build a tool matrix: `tool | purpose | works on WASM? | maturity | limitation | 
   - small but documented dataset
   - measurable improvement or clear empirical finding
   - honest limits section
+- [x] Run the frozen baseline comparison on the 22-row dataset with lineage-aware folds. Results are in `eval/RESULTS.md`.
 
 ## Proposed short note to send back to Dr. Haifa
 
@@ -247,7 +248,20 @@ No real C2, exfiltration, mining, persistence, credential theft, or uncontrolled
 
 `spike/real-benign/` applies the same boundary pipeline to a real, versioned WASI binary: the Dhrystone benchmark from WABT 1.0.42, labeled `BEN-WABT-001`. The binary validates and exposes 8 declared WASI imports, 2 exports (`memory` and `_start`), 1 memory with 2 initial pages, 64 defined functions, and 2 data segments. A mocked WASI preview1 host traced 26 boundary calls from 5 observed imports without modifying the binary or allowing real file, network, or process effects.
 
-The gap between 8 declared and 5 exercised imports supports the hybrid static and dynamic design. The spike also showed that lab fuel settings do not transfer to a real benchmark: the successful run used 10 billion fuel units, a 10-second wall-clock cap, and a synthetic 1-second clock step. The literature review is complete and the recorded decision is a conditional GO for a scoped WASI-first feasibility study; full GO still depends on access to a lineage-aware malicious sample set. See `notes/06-go-no-go.md`, `spike/real-benign/README.md`, and `spike/real-benign/spike_report.md`.
+The gap between 8 declared and 5 exercised imports supports the hybrid static and dynamic design. The spike also showed that lab fuel settings do not transfer to a real benchmark: the successful run used 10 billion fuel units, a 10-second wall-clock cap, and a synthetic 1-second clock step. The literature review is complete and the recorded decision is a conditional GO for a scoped WASI-first feasibility study; full GO still depends on safe dynamic coverage for the lineage-aware suspicious subset and honest static-only reporting where a mocked host is unavailable. See `notes/06-go-no-go.md`, `spike/real-benign/README.md`, and `spike/real-benign/spike_report.md`.
+
+## Frozen baseline evaluation
+
+`eval/` records the frozen feature extraction and baseline run on the 22-row manifest. Every computed experiment uses `GroupKFold(n_splits=5, shuffle=True, random_state=42)` with `lineage_id` grouping. E1 uses the ten real samples and computes B0, B1, and B2 only. E3 and E4 use inert synthetic and control modules for harness validation and compute B2, B3, and B4. Real suspicious samples were never executed.
+
+- E1 real subset: B0 F1 0.909, B1 F1 1.000, B2 F1 0.857 with false positive rate 0.500.
+- E2 false positive stress: 2 alerts on 6 negative-only samples at threshold 0.5.
+- E3 inert lab: B2, B3, and B4 each F1 0.923.
+- E4 robustness on inert variants: B2 F1 0.900, B3 and B4 each F1 0.889.
+- Harness validation: 12/12 expected synthetic traces matched.
+- Coverage: 22/22 static hash checks and validation passes, 13 dynamic traces available, and no real suspicious trace.
+
+These are descriptive feasibility results. E1 has only ten samples and six suspicious lineages, all static-only. The hybrid result comes from inert synthetic modules and is harness validation, not evidence of real-world malware detection. E1 B3 and B4 are not computed. See `eval/RESULTS.md` and `eval/baseline_results.json` for fold counts, confusion matrices, timing, and limits.
 
 ## Working rule
 

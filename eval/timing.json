@@ -1,0 +1,168 @@
+{
+  "note": "Wall-clock measurements of local extraction only. Values vary between runs and are kept out of the deterministic feature file.",
+  "units": "seconds",
+  "samples": [
+    {
+      "sample_id": "SYN-BEN-001",
+      "group": "synthetic",
+      "static_seconds": 0.05321309200007818,
+      "dynamic_seconds": 0.002148759000078826,
+      "total_seconds": 0.055361851000157
+    },
+    {
+      "sample_id": "SYN-FILE-001",
+      "group": "synthetic",
+      "static_seconds": 0.0240798969999787,
+      "dynamic_seconds": 0.001324915000054716,
+      "total_seconds": 0.025404812000033417
+    },
+    {
+      "sample_id": "SYN-EXFIL-001",
+      "group": "synthetic",
+      "static_seconds": 0.02366948799999591,
+      "dynamic_seconds": 0.0009318740000026082,
+      "total_seconds": 0.024601361999998517
+    },
+    {
+      "sample_id": "SYN-MINER-001",
+      "group": "synthetic",
+      "static_seconds": 0.023461891000010837,
+      "dynamic_seconds": 0.001387427000054231,
+      "total_seconds": 0.024849318000065068
+    },
+    {
+      "sample_id": "SYN-STAGE-001",
+      "group": "synthetic",
+      "static_seconds": 0.02143468099995971,
+      "dynamic_seconds": 0.004012815999999475,
+      "total_seconds": 0.025447496999959185
+    },
+    {
+      "sample_id": "SYN-CAPCOMB-001",
+      "group": "synthetic",
+      "static_seconds": 0.019510066999941955,
+      "dynamic_seconds": 0.0011080779999019796,
+      "total_seconds": 0.020618144999843935
+    },
+    {
+      "sample_id": "SYN-CRYPTO-001",
+      "group": "control",
+      "static_seconds": 0.019050433000074918,
+      "dynamic_seconds": 0.0014266629999610814,
+      "total_seconds": 0.020477096000036
+    },
+    {
+      "sample_id": "SYN-OBF-001",
+      "group": "synthetic",
+      "static_seconds": 0.024124322000034226,
+      "dynamic_seconds": 0.0012437229999022748,
+      "total_seconds": 0.0253680449999365
+    },
+    {
+      "sample_id": "SYN-NETIOC-001",
+      "group": "synthetic",
+      "static_seconds": 0.024990963000050215,
+      "dynamic_seconds": 0.0009373600000799343,
+      "total_seconds": 0.02592832300013015
+    },
+    {
+      "sample_id": "SYN-NETIOC-002",
+      "group": "synthetic",
+      "static_seconds": 0.007953840000027412,
+      "dynamic_seconds": 0.0006782480000993019,
+      "total_seconds": 0.008632088000126714
+    },
+    {
+      "sample_id": "SYN-OBFIOC-001",
+      "group": "synthetic",
+      "static_seconds": 0.005979502000059256,
+      "dynamic_seconds": 0.000923478000004252,
+      "total_seconds": 0.006902980000063508
+    },
+    {
+      "sample_id": "SYN-PRIVIOC-001",
+      "group": "synthetic",
+      "static_seconds": 0.008066363000011734,
+      "dynamic_seconds": 0.0027052000000367116,
+      "total_seconds": 0.010771563000048445
+    },
+    {
+      "sample_id": "BEN-WABT-001",
+      "group": "real_benign",
+      "static_seconds": 0.06109705000005761,
+      "dynamic_seconds": 0.004543873999978132,
+      "total_seconds": 0.06564092400003574
+    },
+    {
+      "sample_id": "BEN-WTS-001",
+      "group": "real_benign",
+      "static_seconds": 0.18205728000009458,
+      "dynamic_seconds": 0.0,
+      "total_seconds": 0.18205728000009458
+    },
+    {
+      "sample_id": "BEN-ONIG-001",
+      "group": "real_benign",
+      "static_seconds": 0.3668936420000364,
+      "dynamic_seconds": 0.0,
+      "total_seconds": 0.3668936420000364
+    },
+    {
+      "sample_id": "BEN-TSPY-001",
+      "group": "real_benign",
+      "static_seconds": 0.11476583900002879,
+      "dynamic_seconds": 0.0,
+      "total_seconds": 0.11476583900002879
+    },
+    {
+      "sample_id": "MAL-SWAMPED-CJ-001",
+      "group": "suspicious_real",
+      "static_seconds": 0.12750828999992336,
+      "dynamic_seconds": 0.0,
+      "total_seconds": 0.12750828999992336
+    },
+    {
+      "sample_id": "MAL-SWAMPED-CJ-002",
+      "group": "suspicious_real",
+      "static_seconds": 0.1338906280000174,
+      "dynamic_seconds": 0.0,
+      "total_seconds": 0.1338906280000174
+    },
+    {
+      "sample_id": "MAL-SWAMPED-CJ-003",
+      "group": "suspicious_real",
+      "static_seconds": 0.07371521799996117,
+      "dynamic_seconds": 0.0,
+      "total_seconds": 0.07371521799996117
+    },
+    {
+      "sample_id": "MAL-SWAMPED-GM-001",
+      "group": "suspicious_real",
+      "static_seconds": 0.047026187000028585,
+      "dynamic_seconds": 0.0,
+      "total_seconds": 0.047026187000028585
+    },
+    {
+      "sample_id": "MAL-SWAMPED-GM-002",
+      "group": "suspicious_real",
+      "static_seconds": 0.06638344899999993,
+      "dynamic_seconds": 0.0,
+      "total_seconds": 0.06638344899999993
+    },
+    {
+      "sample_id": "MAL-SWAMPED-GM-003",
+      "group": "suspicious_real",
+      "static_seconds": 0.0682244399999945,
+      "dynamic_seconds": 0.0,
+      "total_seconds": 0.0682244399999945
+    }
+  ],
+  "summary": {
+    "static_median": 0.0360085750000394,
+    "static_min": 0.005979502000059256,
+    "static_max": 0.3668936420000364,
+    "total_median": 0.03647725500007937,
+    "total_min": 0.006902980000063508,
+    "total_max": 0.3668936420000364
+  }
+}

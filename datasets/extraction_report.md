@@ -60,6 +60,14 @@ The 12 inert lab samples remain the controlled ground truth. All 12 validated, r
 
 `features.csv` separates four reporting groups via the `group` column: `real_benign`, `suspicious_real`, `control`, and `synthetic`. Synthetic samples are not used as evidence of real-world prevalence. Real suspicious results are limited to static capability surfaces because no suspicious sample was executed. Real benign, control, and synthetic results come from separate sources and are never pooled into a single prevalence claim.
 
+## Baseline use of this dataset
+
+`eval/extract_features.py` and `eval/run_baselines.py` froze the feature schema, model, threshold, and folds before generating results. Every computed experiment uses `GroupKFold(n_splits=5, shuffle=True, random_state=42)` with lineage grouping. The 22-row dataset produced 22/22 static hash matches, 13 available traces, and 12/12 expected synthetic trace matches.
+
+E1 uses the ten real rows and computes B0, B1, and B2 only. B0 F1 is 0.909 with false positive rate 0.000, B1 F1 is 1.000 with false positive rate 0.000, and B2 F1 is 0.857 with false positive rate 0.500. E2 records 2 alerts on 6 negative-only rows. E3 uses inert lab and control rows and gives F1 0.923 for B2, B3, and B4. E4 uses inert variants and gives B2 F1 0.900 and B3 and B4 F1 0.889. E1 B3 and B4 are not computed because no real suspicious row has a dynamic trace.
+
+These results are descriptive feasibility evidence on a small, cryptojacking-skewed, static-only real subset. They do not establish general detection quality, and the hybrid improvement question remains unanswered on real samples. See `eval/RESULTS.md` for fold counts, confusion matrices, timing, and limits.
+
 ## Limits and next gate
 
 The current dataset supports static-only evaluation on the six real suspicious samples and hybrid evaluation only on the WASI benign sample and the inert synthetic lab. The next gate before a full B0 to B4 comparison is a mocked Emscripten host that can safely supply `env` callbacks for the browser-style benign and suspicious modules. Without that host, the honest evaluation is a static-only real comparison using B0, B1, and B2, plus a hybrid harness validation on the inert lab. Any dynamic claim about the real suspicious samples must wait for the host and must remain sinkholed, fuel bounded, and wall-clock bounded.

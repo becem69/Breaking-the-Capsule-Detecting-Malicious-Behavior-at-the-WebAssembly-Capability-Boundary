@@ -1,0 +1,2280 @@
+{
+  "protocol": {
+    "seed": 42,
+    "n_splits": 5,
+    "threshold": 0.5,
+    "model": "StandardScaler + LogisticRegression(C=1.0, class_weight=balanced, solver=liblinear, max_iter=2000)",
+    "split_policy": {
+      "E1": "GroupKFold because the negative class has only four samples",
+      "E3": "GroupKFold because the negative class has only two samples",
+      "E4": "GroupKFold because the negative class has only three lineages"
+    },
+    "grouping": "lineage_id, falling back to sample_id",
+    "label_frozen": "2026-12-19",
+    "feature_version": "eval/extract_features.py v1",
+    "note": "Feature names, model settings, and threshold were fixed before results were generated. No hyperparameter search was performed."
+  },
+  "sets": {
+    "E1_real": [
+      "BEN-ONIG-001",
+      "BEN-TSPY-001",
+      "BEN-WABT-001",
+      "BEN-WTS-001",
+      "MAL-SWAMPED-CJ-001",
+      "MAL-SWAMPED-CJ-002",
+      "MAL-SWAMPED-CJ-003",
+      "MAL-SWAMPED-GM-001",
+      "MAL-SWAMPED-GM-002",
+      "MAL-SWAMPED-GM-003"
+    ],
+    "E2_false_positive_stress": [
+      "BEN-ONIG-001",
+      "BEN-TSPY-001",
+      "BEN-WABT-001",
+      "BEN-WTS-001",
+      "SYN-BEN-001",
+      "SYN-CRYPTO-001"
+    ],
+    "E3_lab": [
+      "SYN-BEN-001",
+      "SYN-CAPCOMB-001",
+      "SYN-CRYPTO-001",
+      "SYN-EXFIL-001",
+      "SYN-FILE-001",
+      "SYN-MINER-001",
+      "SYN-NETIOC-001",
+      "SYN-PRIVIOC-001",
+      "SYN-STAGE-001"
+    ],
+    "E4_robustness": [
+      "SYN-BEN-001",
+      "SYN-CAPCOMB-001",
+      "SYN-CRYPTO-001",
+      "SYN-EXFIL-001",
+      "SYN-FILE-001",
+      "SYN-MINER-001",
+      "SYN-NETIOC-001",
+      "SYN-NETIOC-002",
+      "SYN-OBF-001",
+      "SYN-OBFIOC-001",
+      "SYN-PRIVIOC-001",
+      "SYN-STAGE-001"
+    ]
+  },
+  "experiments": {
+    "E1_B0": {
+      "experiment": "E1_B0_signature_api_list",
+      "n": 10,
+      "positive": 6,
+      "negative": 4,
+      "feature_count": 24,
+      "feature_names": [
+        "b0:sig_coin",
+        "b0:sig_connect",
+        "b0:sig_credential",
+        "b0:sig_crypto",
+        "b0:sig_exec",
+        "b0:sig_fetch",
+        "b0:sig_hash",
+        "b0:sig_keylog",
+        "b0:sig_miner",
+        "b0:sig_mining",
+        "b0:sig_nonce",
+        "b0:sig_password",
+        "b0:sig_pool",
+        "b0:sig_recv",
+        "b0:sig_send",
+        "b0:sig_sharedarraybuffer",
+        "b0:sig_socket",
+        "b0:sig_spawn",
+        "b0:sig_stratum",
+        "b0:sig_system",
+        "b0:sig_wallet",
+        "b0:sig_websocket",
+        "b0:sig_worker",
+        "b0:sig_xmlhttprequest"
+      ],
+      "splitter": "GroupKFold(n_splits=5, shuffle=True, random_state=42)",
+      "grouping": "lineage_id, falling back to sample_id",
+      "fold_details": [
+        {
+          "fold": 1,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 2,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 3,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 4,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 5,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        }
+      ],
+      "confusion_matrix": {
+        "tn": 4,
+        "fp": 0,
+        "fn": 1,
+        "tp": 5
+      },
+      "precision": 1.0,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091,
+      "false_positive_rate": 0.0,
+      "specificity": 1.0,
+      "accuracy_context": 0.9,
+      "fold_f1": [
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "mean_fold_f1": 0.8,
+      "std_fold_f1": 0.4,
+      "fit_predict_seconds": 0.05840403999991395,
+      "predictions": [
+        {
+          "sample_id": "BEN-ONIG-001",
+          "fold": 2,
+          "lineage_id": "BEN-ONIG-001",
+          "true_label": "benign_real",
+          "true": 0,
+          "pred": 0,
+          "score": 0.36512832430994824
+        },
+        {
+          "sample_id": "BEN-TSPY-001",
+          "fold": 1,
+          "lineage_id": "BEN-TSPY-001",
+          "true_label": "benign_real",
+          "true": 0,
+          "pred": 0,
+          "score": 0.20002984418723885
+        },
+        {
+          "sample_id": "BEN-WABT-001",
+          "fold": 3,
+          "lineage_id": "BEN-WABT-001",
+          "true_label": "benign_real",
+          "true": 0,
+          "pred": 0,
+          "score": 0.21003508385430708
+        },
+        {
+          "sample_id": "BEN-WTS-001",
+          "fold": 5,
+          "lineage_id": "BEN-WTS-001",
+          "true_label": "benign_real",
+          "true": 0,
+          "pred": 0,
+          "score": 0.4044132534853234
+        },
+        {
+          "sample_id": "MAL-SWAMPED-CJ-001",
+          "fold": 4,
+          "lineage_id": "SWAMPED/experimental_data/Cryptojackers_43/046dc081.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9940287231901048
+        },
+        {
+          "sample_id": "MAL-SWAMPED-CJ-002",
+          "fold": 2,
+          "lineage_id": "SWAMPED/experimental_data/Cryptojackers_43/1040bab3.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.5333081647272359
+        },
+        {
+          "sample_id": "MAL-SWAMPED-CJ-003",
+          "fold": 5,
+          "lineage_id": "SWAMPED/experimental_data/Cryptojackers_43/14bc804f.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.7668363684685077
+        },
+        {
+          "sample_id": "MAL-SWAMPED-GM-001",
+          "fold": 3,
+          "lineage_id": "SWAMPED/experimental_data/Malware_31/00e3e6e8bd9f4d9ad0ff0569fc84687900ae09deabce0569a9aaf545ace06dd5.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 0,
+          "score": 0.1751670767441763
+        },
+        {
+          "sample_id": "MAL-SWAMPED-GM-002",
+          "fold": 1,
+          "lineage_id": "SWAMPED/experimental_data/Malware_31/03d1b473fc9c87fc115fc21075019b488fe07140f3c603406bfb0af95c8ac4e6.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.717098194632978
+        },
+        {
+          "sample_id": "MAL-SWAMPED-GM-003",
+          "fold": 4,
+          "lineage_id": "SWAMPED/experimental_data/Malware_31/0be1b3caa68a9fe6d1f218bf93e684fae2caca8e91b2d684650e2dd95afaf03a.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.5810571519238675
+        }
+      ]
+    },
+    "E1_B1": {
+      "experiment": "E1_B1_static_byte_structure",
+      "n": 10,
+      "positive": 6,
+      "negative": 4,
+      "feature_count": 89,
+      "feature_names": [
+        "b1:byte_entropy",
+        "b1:file_size",
+        "b1:opcode_block",
+        "b1:opcode_br",
+        "b1:opcode_br_if",
+        "b1:opcode_call",
+        "b1:opcode_call_indirect",
+        "b1:opcode_drop",
+        "b1:opcode_else",
+        "b1:opcode_end",
+        "b1:opcode_f32_add",
+        "b1:opcode_f32_const",
+        "b1:opcode_f32_load",
+        "b1:opcode_f32_mul",
+        "b1:opcode_f32_store",
+        "b1:opcode_f32_sub",
+        "b1:opcode_f64_add",
+        "b1:opcode_f64_const",
+        "b1:opcode_f64_load",
+        "b1:opcode_f64_mul",
+        "b1:opcode_f64_store",
+        "b1:opcode_f64_sub",
+        "b1:opcode_global_get",
+        "b1:opcode_global_set",
+        "b1:opcode_i32_add",
+        "b1:opcode_i32_and",
+        "b1:opcode_i32_const",
+        "b1:opcode_i32_eq",
+        "b1:opcode_i32_eqz",
+        "b1:opcode_i32_gt_s",
+        "b1:opcode_i32_load",
+        "b1:opcode_i32_lt_s",
+        "b1:opcode_i32_mul",
+        "b1:opcode_i32_ne",
+        "b1:opcode_i32_or",
+        "b1:opcode_i32_shl",
+        "b1:opcode_i32_shr_s",
+        "b1:opcode_i32_shr_u",
+        "b1:opcode_i32_store",
+        "b1:opcode_i32_sub",
+        "b1:opcode_i32_xor",
+        "b1:opcode_i64_add",
+        "b1:opcode_i64_and",
+        "b1:opcode_i64_const",
+        "b1:opcode_i64_eqz",
+        "b1:opcode_i64_load",
+        "b1:opcode_i64_mul",
+        "b1:opcode_i64_or",
+        "b1:opcode_i64_shl",
+        "b1:opcode_i64_shr_u",
+        "b1:opcode_i64_store",
+        "b1:opcode_i64_sub",
+        "b1:opcode_i64_xor",
+        "b1:opcode_if",
+        "b1:opcode_local_get",
+        "b1:opcode_local_set",
+        "b1:opcode_local_tee",
+        "b1:opcode_loop",
+        "b1:opcode_memory_grow",
+        "b1:opcode_memory_size",
+        "b1:opcode_nop",
+        "b1:opcode_return",
+        "b1:opcode_select",
+        "b1:opcode_unreachable",
+        "b1:section_code_count",
+        "b1:section_code_size_ratio",
+        "b1:section_count",
+        "b1:section_custom_count",
+        "b1:section_custom_size_ratio",
+        "b1:section_data_count",
+        "b1:section_data_size_ratio",
+        "b1:section_elem_count",
+        "b1:section_elem_size_ratio",
+        "b1:section_export_count",
+        "b1:section_export_size_ratio",
+        "b1:section_function_count",
+        "b1:section_function_size_ratio",
+        "b1:section_global_count",
+        "b1:section_global_size_ratio",
+        "b1:section_import_count",
+        "b1:section_import_size_ratio",
+        "b1:section_memory_count",
+        "b1:section_memory_size_ratio",
+        "b1:section_start_count",
+        "b1:section_start_size_ratio",
+        "b1:section_table_count",
+        "b1:section_table_size_ratio",
+        "b1:section_type_count",
+        "b1:section_type_size_ratio"
+      ],
+      "splitter": "GroupKFold(n_splits=5, shuffle=True, random_state=42)",
+      "grouping": "lineage_id, falling back to sample_id",
+      "fold_details": [
+        {
+          "fold": 1,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 2,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 3,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 4,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 5,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        }
+      ],
+      "confusion_matrix": {
+        "tn": 4,
+        "fp": 0,
+        "fn": 0,
+        "tp": 6
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "specificity": 1.0,
+      "accuracy_context": 1.0,
+      "fold_f1": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mean_fold_f1": 1.0,
+      "std_fold_f1": 0.0,
+      "fit_predict_seconds": 0.01681480799993551,
+      "predictions": [
+        {
+          "sample_id": "BEN-ONIG-001",
+          "fold": 2,
+          "lineage_id": "BEN-ONIG-001",
+          "true_label": "benign_real",
+          "true": 0,
+          "pred": 0,
+          "score": 0.0840223905876672
+        },
+        {
+          "sample_id": "BEN-TSPY-001",
+          "fold": 1,
+          "lineage_id": "BEN-TSPY-001",
+          "true_label": "benign_real",
+          "true": 0,
+          "pred": 0,
+          "score": 0.0019183375867584099
+        },
+        {
+          "sample_id": "BEN-WABT-001",
+          "fold": 3,
+          "lineage_id": "BEN-WABT-001",
+          "true_label": "benign_real",
+          "true": 0,
+          "pred": 0,
+          "score": 0.000486757442423139
+        },
+        {
+          "sample_id": "BEN-WTS-001",
+          "fold": 5,
+          "lineage_id": "BEN-WTS-001",
+          "true_label": "benign_real",
+          "true": 0,
+          "pred": 0,
+          "score": 0.37205604595141706
+        },
+        {
+          "sample_id": "MAL-SWAMPED-CJ-001",
+          "fold": 4,
+          "lineage_id": "SWAMPED/experimental_data/Cryptojackers_43/046dc081.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9914090049493455
+        },
+        {
+          "sample_id": "MAL-SWAMPED-CJ-002",
+          "fold": 2,
+          "lineage_id": "SWAMPED/experimental_data/Cryptojackers_43/1040bab3.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.8245840606184315
+        },
+        {
+          "sample_id": "MAL-SWAMPED-CJ-003",
+          "fold": 5,
+          "lineage_id": "SWAMPED/experimental_data/Cryptojackers_43/14bc804f.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9794126983808296
+        },
+        {
+          "sample_id": "MAL-SWAMPED-GM-001",
+          "fold": 3,
+          "lineage_id": "SWAMPED/experimental_data/Malware_31/00e3e6e8bd9f4d9ad0ff0569fc84687900ae09deabce0569a9aaf545ace06dd5.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9133232221555293
+        },
+        {
+          "sample_id": "MAL-SWAMPED-GM-002",
+          "fold": 1,
+          "lineage_id": "SWAMPED/experimental_data/Malware_31/03d1b473fc9c87fc115fc21075019b488fe07140f3c603406bfb0af95c8ac4e6.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9788510858634777
+        },
+        {
+          "sample_id": "MAL-SWAMPED-GM-003",
+          "fold": 4,
+          "lineage_id": "SWAMPED/experimental_data/Malware_31/0be1b3caa68a9fe6d1f218bf93e684fae2caca8e91b2d684650e2dd95afaf03a.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9349847241799505
+        }
+      ]
+    },
+    "E1_B2": {
+      "experiment": "E1_B2_static_capability",
+      "n": 10,
+      "positive": 6,
+      "negative": 4,
+      "feature_count": 52,
+      "feature_names": [
+        "b2:capability_abort",
+        "b2:capability_args",
+        "b2:capability_callback",
+        "b2:capability_clock",
+        "b2:capability_connect",
+        "b2:capability_crypto",
+        "b2:capability_descriptor",
+        "b2:capability_exit",
+        "b2:capability_fd",
+        "b2:capability_file",
+        "b2:capability_hash",
+        "b2:capability_lock",
+        "b2:capability_memory",
+        "b2:capability_network",
+        "b2:capability_path",
+        "b2:capability_proc",
+        "b2:capability_random",
+        "b2:capability_read",
+        "b2:capability_recv",
+        "b2:capability_send",
+        "b2:capability_socket",
+        "b2:capability_syscall",
+        "b2:capability_table",
+        "b2:capability_thread",
+        "b2:capability_time",
+        "b2:capability_worker",
+        "b2:capability_write",
+        "b2:data_count",
+        "b2:distinct_imports_called",
+        "b2:element_count",
+        "b2:export_count",
+        "b2:export_kind_func",
+        "b2:export_kind_global",
+        "b2:export_kind_memory",
+        "b2:export_kind_table",
+        "b2:function_count",
+        "b2:global_count",
+        "b2:import_count",
+        "b2:import_kind_func",
+        "b2:import_kind_global",
+        "b2:import_kind_memory",
+        "b2:import_kind_table",
+        "b2:import_module_env",
+        "b2:import_module_other",
+        "b2:import_module_wasi_snapshot_preview1",
+        "b2:import_module_wasi_unstable",
+        "b2:imported_call_count",
+        "b2:indirect_call_count",
+        "b2:internal_call_count",
+        "b2:memory_count",
+        "b2:memory_pages",
+        "b2:table_count"
+      ],
+      "splitter": "GroupKFold(n_splits=5, shuffle=True, random_state=42)",
+      "grouping": "lineage_id, falling back to sample_id",
+      "fold_details": [
+        {
+          "fold": 1,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 2,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 3,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 4,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 5,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        }
+      ],
+      "confusion_matrix": {
+        "tn": 2,
+        "fp": 2,
+        "fn": 0,
+        "tp": 6
+      },
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571428571428571,
+      "false_positive_rate": 0.5,
+      "specificity": 0.5,
+      "accuracy_context": 0.8,
+      "fold_f1": [
+        0.6666666666666666,
+        1.0,
+        1.0,
+        1.0,
+        0.6666666666666666
+      ],
+      "mean_fold_f1": 0.8666666666666666,
+      "std_fold_f1": 0.16329931618554522,
+      "fit_predict_seconds": 0.019380017000003136,
+      "predictions": [
+        {
+          "sample_id": "BEN-ONIG-001",
+          "fold": 2,
+          "lineage_id": "BEN-ONIG-001",
+          "true_label": "benign_real",
+          "true": 0,
+          "pred": 0,
+          "score": 1.7272260380240563e-15
+        },
+        {
+          "sample_id": "BEN-TSPY-001",
+          "fold": 1,
+          "lineage_id": "BEN-TSPY-001",
+          "true_label": "benign_real",
+          "true": 0,
+          "pred": 1,
+          "score": 0.7689729537061487
+        },
+        {
+          "sample_id": "BEN-WABT-001",
+          "fold": 3,
+          "lineage_id": "BEN-WABT-001",
+          "true_label": "benign_real",
+          "true": 0,
+          "pred": 0,
+          "score": 0.0034686839806888858
+        },
+        {
+          "sample_id": "BEN-WTS-001",
+          "fold": 5,
+          "lineage_id": "BEN-WTS-001",
+          "true_label": "benign_real",
+          "true": 0,
+          "pred": 1,
+          "score": 0.9550701981325419
+        },
+        {
+          "sample_id": "MAL-SWAMPED-CJ-001",
+          "fold": 4,
+          "lineage_id": "SWAMPED/experimental_data/Cryptojackers_43/046dc081.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.833396786624986
+        },
+        {
+          "sample_id": "MAL-SWAMPED-CJ-002",
+          "fold": 2,
+          "lineage_id": "SWAMPED/experimental_data/Cryptojackers_43/1040bab3.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.6427370888386166
+        },
+        {
+          "sample_id": "MAL-SWAMPED-CJ-003",
+          "fold": 5,
+          "lineage_id": "SWAMPED/experimental_data/Cryptojackers_43/14bc804f.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.7110076904298192
+        },
+        {
+          "sample_id": "MAL-SWAMPED-GM-001",
+          "fold": 3,
+          "lineage_id": "SWAMPED/experimental_data/Malware_31/00e3e6e8bd9f4d9ad0ff0569fc84687900ae09deabce0569a9aaf545ace06dd5.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9099608535506514
+        },
+        {
+          "sample_id": "MAL-SWAMPED-GM-002",
+          "fold": 1,
+          "lineage_id": "SWAMPED/experimental_data/Malware_31/03d1b473fc9c87fc115fc21075019b488fe07140f3c603406bfb0af95c8ac4e6.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9677309738698237
+        },
+        {
+          "sample_id": "MAL-SWAMPED-GM-003",
+          "fold": 4,
+          "lineage_id": "SWAMPED/experimental_data/Malware_31/0be1b3caa68a9fe6d1f218bf93e684fae2caca8e91b2d684650e2dd95afaf03a.wasm",
+          "true_label": "suspicious_real",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9580717748773244
+        }
+      ]
+    },
+    "E3_B2": {
+      "experiment": "E3_B2_static_capability_control",
+      "n": 9,
+      "positive": 7,
+      "negative": 2,
+      "feature_count": 52,
+      "feature_names": [
+        "b2:capability_abort",
+        "b2:capability_args",
+        "b2:capability_callback",
+        "b2:capability_clock",
+        "b2:capability_connect",
+        "b2:capability_crypto",
+        "b2:capability_descriptor",
+        "b2:capability_exit",
+        "b2:capability_fd",
+        "b2:capability_file",
+        "b2:capability_hash",
+        "b2:capability_lock",
+        "b2:capability_memory",
+        "b2:capability_network",
+        "b2:capability_path",
+        "b2:capability_proc",
+        "b2:capability_random",
+        "b2:capability_read",
+        "b2:capability_recv",
+        "b2:capability_send",
+        "b2:capability_socket",
+        "b2:capability_syscall",
+        "b2:capability_table",
+        "b2:capability_thread",
+        "b2:capability_time",
+        "b2:capability_worker",
+        "b2:capability_write",
+        "b2:data_count",
+        "b2:distinct_imports_called",
+        "b2:element_count",
+        "b2:export_count",
+        "b2:export_kind_func",
+        "b2:export_kind_global",
+        "b2:export_kind_memory",
+        "b2:export_kind_table",
+        "b2:function_count",
+        "b2:global_count",
+        "b2:import_count",
+        "b2:import_kind_func",
+        "b2:import_kind_global",
+        "b2:import_kind_memory",
+        "b2:import_kind_table",
+        "b2:import_module_env",
+        "b2:import_module_other",
+        "b2:import_module_wasi_snapshot_preview1",
+        "b2:import_module_wasi_unstable",
+        "b2:imported_call_count",
+        "b2:indirect_call_count",
+        "b2:internal_call_count",
+        "b2:memory_count",
+        "b2:memory_pages",
+        "b2:table_count"
+      ],
+      "splitter": "GroupKFold(n_splits=5, shuffle=True, random_state=42)",
+      "grouping": "lineage_id, falling back to sample_id",
+      "fold_details": [
+        {
+          "fold": 1,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 2,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 3,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 4,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 5,
+          "test_n": 1,
+          "test_positive": 1,
+          "test_negative": 0,
+          "test_lineages": 1
+        }
+      ],
+      "confusion_matrix": {
+        "tn": 2,
+        "fp": 0,
+        "fn": 1,
+        "tp": 6
+      },
+      "precision": 1.0,
+      "recall": 0.8571428571428571,
+      "f1": 0.923076923076923,
+      "false_positive_rate": 0.0,
+      "specificity": 1.0,
+      "accuracy_context": 0.8888888888888888,
+      "fold_f1": [
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "mean_fold_f1": 0.8,
+      "std_fold_f1": 0.4,
+      "fit_predict_seconds": 0.016166791000046032,
+      "predictions": [
+        {
+          "sample_id": "SYN-BEN-001",
+          "fold": 2,
+          "lineage_id": "SYN-BEN-001",
+          "true_label": "synthetic_inert_benign",
+          "true": 0,
+          "pred": 0,
+          "score": 0.46213950527029135
+        },
+        {
+          "sample_id": "SYN-CAPCOMB-001",
+          "fold": 1,
+          "lineage_id": "SYN-CAPCOMB-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9903333265915883
+        },
+        {
+          "sample_id": "SYN-CRYPTO-001",
+          "fold": 3,
+          "lineage_id": "SYN-CRYPTO-001",
+          "true_label": "benign_sensitive_control",
+          "true": 0,
+          "pred": 0,
+          "score": 0.3642049875632738
+        },
+        {
+          "sample_id": "SYN-EXFIL-001",
+          "fold": 4,
+          "lineage_id": "SYN-EXFIL-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.8173865980635816
+        },
+        {
+          "sample_id": "SYN-FILE-001",
+          "fold": 4,
+          "lineage_id": "SYN-FILE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9220367643113769
+        },
+        {
+          "sample_id": "SYN-MINER-001",
+          "fold": 2,
+          "lineage_id": "SYN-MINER-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.6374670640248121
+        },
+        {
+          "sample_id": "SYN-NETIOC-001",
+          "fold": 5,
+          "lineage_id": "SYN-NETIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.721047740337803
+        },
+        {
+          "sample_id": "SYN-PRIVIOC-001",
+          "fold": 1,
+          "lineage_id": "SYN-PRIVIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.7488419137427178
+        },
+        {
+          "sample_id": "SYN-STAGE-001",
+          "fold": 3,
+          "lineage_id": "SYN-STAGE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 0,
+          "score": 0.3642049875632738
+        }
+      ]
+    },
+    "E3_B3": {
+      "experiment": "E3_B3_dynamic_boundary_control",
+      "n": 9,
+      "positive": 7,
+      "negative": 2,
+      "feature_count": 43,
+      "feature_names": [
+        "b3:category_clock",
+        "b3:category_compute",
+        "b3:category_descriptor_management",
+        "b3:category_descriptor_metadata",
+        "b3:category_file_probe",
+        "b3:category_hash",
+        "b3:category_log",
+        "b3:category_marker",
+        "b3:category_process_control",
+        "b3:category_process_environment",
+        "b3:category_sink_connect",
+        "b3:category_sink_send",
+        "b3:category_stdout_write",
+        "b3:category_unknown",
+        "b3:distinct_events",
+        "b3:event_count",
+        "b3:event_lab_canary_read",
+        "b3:event_lab_emit_marker",
+        "b3:event_lab_hash_step",
+        "b3:event_lab_log_event",
+        "b3:event_lab_mock_connect",
+        "b3:event_lab_mock_send",
+        "b3:event_lab_work_tick",
+        "b3:event_wasi_snapshot_preview1_args_get",
+        "b3:event_wasi_snapshot_preview1_args_sizes_get",
+        "b3:event_wasi_snapshot_preview1_clock_time_get",
+        "b3:event_wasi_snapshot_preview1_fd_close",
+        "b3:event_wasi_snapshot_preview1_fd_fdstat_get",
+        "b3:event_wasi_snapshot_preview1_fd_seek",
+        "b3:event_wasi_snapshot_preview1_fd_write",
+        "b3:event_wasi_snapshot_preview1_proc_exit",
+        "b3:marker_192_0_2_44",
+        "b3:marker_192_168_0_0",
+        "b3:marker_CANARY_DUMMY",
+        "b3:marker_HASH_OK",
+        "b3:marker_INERT_PAYLOAD",
+        "b3:marker_STAGE_OK",
+        "b3:payload_count",
+        "b3:payload_max_length",
+        "b3:seq_lab_canary_read__lab_log_event",
+        "b3:seq_lab_canary_read__lab_mock_send",
+        "b3:seq_lab_mock_send__lab_log_event",
+        "b3:seq_lab_work_tick__lab_work_tick"
+      ],
+      "splitter": "GroupKFold(n_splits=5, shuffle=True, random_state=42)",
+      "grouping": "lineage_id, falling back to sample_id",
+      "fold_details": [
+        {
+          "fold": 1,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 2,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 3,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 4,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 5,
+          "test_n": 1,
+          "test_positive": 1,
+          "test_negative": 0,
+          "test_lineages": 1
+        }
+      ],
+      "confusion_matrix": {
+        "tn": 2,
+        "fp": 0,
+        "fn": 1,
+        "tp": 6
+      },
+      "precision": 1.0,
+      "recall": 0.8571428571428571,
+      "f1": 0.923076923076923,
+      "false_positive_rate": 0.0,
+      "specificity": 1.0,
+      "accuracy_context": 0.8888888888888888,
+      "fold_f1": [
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "mean_fold_f1": 0.8,
+      "std_fold_f1": 0.4,
+      "fit_predict_seconds": 0.01651975599997968,
+      "predictions": [
+        {
+          "sample_id": "SYN-BEN-001",
+          "fold": 2,
+          "lineage_id": "SYN-BEN-001",
+          "true_label": "synthetic_inert_benign",
+          "true": 0,
+          "pred": 0,
+          "score": 0.27887431526046513
+        },
+        {
+          "sample_id": "SYN-CAPCOMB-001",
+          "fold": 1,
+          "lineage_id": "SYN-CAPCOMB-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9633941152232705
+        },
+        {
+          "sample_id": "SYN-CRYPTO-001",
+          "fold": 3,
+          "lineage_id": "SYN-CRYPTO-001",
+          "true_label": "benign_sensitive_control",
+          "true": 0,
+          "pred": 0,
+          "score": 0.2538122002356614
+        },
+        {
+          "sample_id": "SYN-EXFIL-001",
+          "fold": 4,
+          "lineage_id": "SYN-EXFIL-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.7574843732520201
+        },
+        {
+          "sample_id": "SYN-FILE-001",
+          "fold": 4,
+          "lineage_id": "SYN-FILE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.8042696044411473
+        },
+        {
+          "sample_id": "SYN-MINER-001",
+          "fold": 2,
+          "lineage_id": "SYN-MINER-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.5134574789220145
+        },
+        {
+          "sample_id": "SYN-NETIOC-001",
+          "fold": 5,
+          "lineage_id": "SYN-NETIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.5545062503986691
+        },
+        {
+          "sample_id": "SYN-PRIVIOC-001",
+          "fold": 1,
+          "lineage_id": "SYN-PRIVIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.6099698156040717
+        },
+        {
+          "sample_id": "SYN-STAGE-001",
+          "fold": 3,
+          "lineage_id": "SYN-STAGE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 0,
+          "score": 0.2697939061252345
+        }
+      ]
+    },
+    "E3_B4": {
+      "experiment": "E3_B4_hybrid_control",
+      "n": 9,
+      "positive": 7,
+      "negative": 2,
+      "feature_count": 95,
+      "feature_names": [
+        "b2:capability_abort",
+        "b2:capability_args",
+        "b2:capability_callback",
+        "b2:capability_clock",
+        "b2:capability_connect",
+        "b2:capability_crypto",
+        "b2:capability_descriptor",
+        "b2:capability_exit",
+        "b2:capability_fd",
+        "b2:capability_file",
+        "b2:capability_hash",
+        "b2:capability_lock",
+        "b2:capability_memory",
+        "b2:capability_network",
+        "b2:capability_path",
+        "b2:capability_proc",
+        "b2:capability_random",
+        "b2:capability_read",
+        "b2:capability_recv",
+        "b2:capability_send",
+        "b2:capability_socket",
+        "b2:capability_syscall",
+        "b2:capability_table",
+        "b2:capability_thread",
+        "b2:capability_time",
+        "b2:capability_worker",
+        "b2:capability_write",
+        "b2:data_count",
+        "b2:distinct_imports_called",
+        "b2:element_count",
+        "b2:export_count",
+        "b2:export_kind_func",
+        "b2:export_kind_global",
+        "b2:export_kind_memory",
+        "b2:export_kind_table",
+        "b2:function_count",
+        "b2:global_count",
+        "b2:import_count",
+        "b2:import_kind_func",
+        "b2:import_kind_global",
+        "b2:import_kind_memory",
+        "b2:import_kind_table",
+        "b2:import_module_env",
+        "b2:import_module_other",
+        "b2:import_module_wasi_snapshot_preview1",
+        "b2:import_module_wasi_unstable",
+        "b2:imported_call_count",
+        "b2:indirect_call_count",
+        "b2:internal_call_count",
+        "b2:memory_count",
+        "b2:memory_pages",
+        "b2:table_count",
+        "b3:category_clock",
+        "b3:category_compute",
+        "b3:category_descriptor_management",
+        "b3:category_descriptor_metadata",
+        "b3:category_file_probe",
+        "b3:category_hash",
+        "b3:category_log",
+        "b3:category_marker",
+        "b3:category_process_control",
+        "b3:category_process_environment",
+        "b3:category_sink_connect",
+        "b3:category_sink_send",
+        "b3:category_stdout_write",
+        "b3:category_unknown",
+        "b3:distinct_events",
+        "b3:event_count",
+        "b3:event_lab_canary_read",
+        "b3:event_lab_emit_marker",
+        "b3:event_lab_hash_step",
+        "b3:event_lab_log_event",
+        "b3:event_lab_mock_connect",
+        "b3:event_lab_mock_send",
+        "b3:event_lab_work_tick",
+        "b3:event_wasi_snapshot_preview1_args_get",
+        "b3:event_wasi_snapshot_preview1_args_sizes_get",
+        "b3:event_wasi_snapshot_preview1_clock_time_get",
+        "b3:event_wasi_snapshot_preview1_fd_close",
+        "b3:event_wasi_snapshot_preview1_fd_fdstat_get",
+        "b3:event_wasi_snapshot_preview1_fd_seek",
+        "b3:event_wasi_snapshot_preview1_fd_write",
+        "b3:event_wasi_snapshot_preview1_proc_exit",
+        "b3:marker_192_0_2_44",
+        "b3:marker_192_168_0_0",
+        "b3:marker_CANARY_DUMMY",
+        "b3:marker_HASH_OK",
+        "b3:marker_INERT_PAYLOAD",
+        "b3:marker_STAGE_OK",
+        "b3:payload_count",
+        "b3:payload_max_length",
+        "b3:seq_lab_canary_read__lab_log_event",
+        "b3:seq_lab_canary_read__lab_mock_send",
+        "b3:seq_lab_mock_send__lab_log_event",
+        "b3:seq_lab_work_tick__lab_work_tick"
+      ],
+      "splitter": "GroupKFold(n_splits=5, shuffle=True, random_state=42)",
+      "grouping": "lineage_id, falling back to sample_id",
+      "fold_details": [
+        {
+          "fold": 1,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 2,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 3,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 4,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 5,
+          "test_n": 1,
+          "test_positive": 1,
+          "test_negative": 0,
+          "test_lineages": 1
+        }
+      ],
+      "confusion_matrix": {
+        "tn": 2,
+        "fp": 0,
+        "fn": 1,
+        "tp": 6
+      },
+      "precision": 1.0,
+      "recall": 0.8571428571428571,
+      "f1": 0.923076923076923,
+      "false_positive_rate": 0.0,
+      "specificity": 1.0,
+      "accuracy_context": 0.8888888888888888,
+      "fold_f1": [
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "mean_fold_f1": 0.8,
+      "std_fold_f1": 0.4,
+      "fit_predict_seconds": 0.01735386000007111,
+      "predictions": [
+        {
+          "sample_id": "SYN-BEN-001",
+          "fold": 2,
+          "lineage_id": "SYN-BEN-001",
+          "true_label": "synthetic_inert_benign",
+          "true": 0,
+          "pred": 0,
+          "score": 0.30806310697217837
+        },
+        {
+          "sample_id": "SYN-CAPCOMB-001",
+          "fold": 1,
+          "lineage_id": "SYN-CAPCOMB-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9895674371535691
+        },
+        {
+          "sample_id": "SYN-CRYPTO-001",
+          "fold": 3,
+          "lineage_id": "SYN-CRYPTO-001",
+          "true_label": "benign_sensitive_control",
+          "true": 0,
+          "pred": 0,
+          "score": 0.24492919026250654
+        },
+        {
+          "sample_id": "SYN-EXFIL-001",
+          "fold": 4,
+          "lineage_id": "SYN-EXFIL-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.7792957291317709
+        },
+        {
+          "sample_id": "SYN-FILE-001",
+          "fold": 4,
+          "lineage_id": "SYN-FILE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.884761870210132
+        },
+        {
+          "sample_id": "SYN-MINER-001",
+          "fold": 2,
+          "lineage_id": "SYN-MINER-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.5150192509982978
+        },
+        {
+          "sample_id": "SYN-NETIOC-001",
+          "fold": 5,
+          "lineage_id": "SYN-NETIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.6558479067861476
+        },
+        {
+          "sample_id": "SYN-PRIVIOC-001",
+          "fold": 1,
+          "lineage_id": "SYN-PRIVIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.7067315117337987
+        },
+        {
+          "sample_id": "SYN-STAGE-001",
+          "fold": 3,
+          "lineage_id": "SYN-STAGE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 0,
+          "score": 0.25423072258817153
+        }
+      ]
+    },
+    "E4_B2": {
+      "experiment": "E4_B2_static_capability_robustness",
+      "n": 12,
+      "positive": 10,
+      "negative": 2,
+      "feature_count": 52,
+      "feature_names": [
+        "b2:capability_abort",
+        "b2:capability_args",
+        "b2:capability_callback",
+        "b2:capability_clock",
+        "b2:capability_connect",
+        "b2:capability_crypto",
+        "b2:capability_descriptor",
+        "b2:capability_exit",
+        "b2:capability_fd",
+        "b2:capability_file",
+        "b2:capability_hash",
+        "b2:capability_lock",
+        "b2:capability_memory",
+        "b2:capability_network",
+        "b2:capability_path",
+        "b2:capability_proc",
+        "b2:capability_random",
+        "b2:capability_read",
+        "b2:capability_recv",
+        "b2:capability_send",
+        "b2:capability_socket",
+        "b2:capability_syscall",
+        "b2:capability_table",
+        "b2:capability_thread",
+        "b2:capability_time",
+        "b2:capability_worker",
+        "b2:capability_write",
+        "b2:data_count",
+        "b2:distinct_imports_called",
+        "b2:element_count",
+        "b2:export_count",
+        "b2:export_kind_func",
+        "b2:export_kind_global",
+        "b2:export_kind_memory",
+        "b2:export_kind_table",
+        "b2:function_count",
+        "b2:global_count",
+        "b2:import_count",
+        "b2:import_kind_func",
+        "b2:import_kind_global",
+        "b2:import_kind_memory",
+        "b2:import_kind_table",
+        "b2:import_module_env",
+        "b2:import_module_other",
+        "b2:import_module_wasi_snapshot_preview1",
+        "b2:import_module_wasi_unstable",
+        "b2:imported_call_count",
+        "b2:indirect_call_count",
+        "b2:internal_call_count",
+        "b2:memory_count",
+        "b2:memory_pages",
+        "b2:table_count"
+      ],
+      "splitter": "GroupKFold(n_splits=5, shuffle=True, random_state=42)",
+      "grouping": "lineage_id, falling back to sample_id",
+      "fold_details": [
+        {
+          "fold": 1,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 2,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 3,
+          "test_n": 3,
+          "test_positive": 2,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 4,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 5,
+          "test_n": 3,
+          "test_positive": 3,
+          "test_negative": 0,
+          "test_lineages": 1
+        }
+      ],
+      "confusion_matrix": {
+        "tn": 1,
+        "fp": 1,
+        "fn": 1,
+        "tp": 9
+      },
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9,
+      "false_positive_rate": 0.5,
+      "specificity": 0.5,
+      "accuracy_context": 0.8333333333333334,
+      "fold_f1": [
+        1.0,
+        0.6666666666666666,
+        0.6666666666666666,
+        1.0,
+        1.0
+      ],
+      "mean_fold_f1": 0.8666666666666666,
+      "std_fold_f1": 0.16329931618554522,
+      "fit_predict_seconds": 0.015509301999941272,
+      "predictions": [
+        {
+          "sample_id": "SYN-BEN-001",
+          "fold": 2,
+          "lineage_id": "SYN-BEN-001",
+          "true_label": "synthetic_inert_benign",
+          "true": 0,
+          "pred": 1,
+          "score": 0.5353558956335529
+        },
+        {
+          "sample_id": "SYN-CAPCOMB-001",
+          "fold": 1,
+          "lineage_id": "SYN-CAPCOMB-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9944644154854767
+        },
+        {
+          "sample_id": "SYN-CRYPTO-001",
+          "fold": 3,
+          "lineage_id": "SYN-CRYPTO-001",
+          "true_label": "benign_sensitive_control",
+          "true": 0,
+          "pred": 0,
+          "score": 0.4017377251372749
+        },
+        {
+          "sample_id": "SYN-EXFIL-001",
+          "fold": 4,
+          "lineage_id": "SYN-EXFIL-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.8573032021109261
+        },
+        {
+          "sample_id": "SYN-FILE-001",
+          "fold": 4,
+          "lineage_id": "SYN-FILE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9064623653588371
+        },
+        {
+          "sample_id": "SYN-MINER-001",
+          "fold": 2,
+          "lineage_id": "SYN-MINER-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.6750397121656136
+        },
+        {
+          "sample_id": "SYN-NETIOC-001",
+          "fold": 5,
+          "lineage_id": "SYN-NETIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.7301627079287657
+        },
+        {
+          "sample_id": "SYN-NETIOC-002",
+          "fold": 5,
+          "lineage_id": "SYN-NETIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9092538923055078
+        },
+        {
+          "sample_id": "SYN-OBF-001",
+          "fold": 3,
+          "lineage_id": "SYN-STAGE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.598826555061059
+        },
+        {
+          "sample_id": "SYN-OBFIOC-001",
+          "fold": 5,
+          "lineage_id": "SYN-NETIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.7915677574397635
+        },
+        {
+          "sample_id": "SYN-PRIVIOC-001",
+          "fold": 1,
+          "lineage_id": "SYN-PRIVIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.725684817214715
+        },
+        {
+          "sample_id": "SYN-STAGE-001",
+          "fold": 3,
+          "lineage_id": "SYN-STAGE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 0,
+          "score": 0.4017377251372749
+        }
+      ]
+    },
+    "E4_B3": {
+      "experiment": "E4_B3_dynamic_boundary_robustness",
+      "n": 12,
+      "positive": 10,
+      "negative": 2,
+      "feature_count": 43,
+      "feature_names": [
+        "b3:category_clock",
+        "b3:category_compute",
+        "b3:category_descriptor_management",
+        "b3:category_descriptor_metadata",
+        "b3:category_file_probe",
+        "b3:category_hash",
+        "b3:category_log",
+        "b3:category_marker",
+        "b3:category_process_control",
+        "b3:category_process_environment",
+        "b3:category_sink_connect",
+        "b3:category_sink_send",
+        "b3:category_stdout_write",
+        "b3:category_unknown",
+        "b3:distinct_events",
+        "b3:event_count",
+        "b3:event_lab_canary_read",
+        "b3:event_lab_emit_marker",
+        "b3:event_lab_hash_step",
+        "b3:event_lab_log_event",
+        "b3:event_lab_mock_connect",
+        "b3:event_lab_mock_send",
+        "b3:event_lab_work_tick",
+        "b3:event_wasi_snapshot_preview1_args_get",
+        "b3:event_wasi_snapshot_preview1_args_sizes_get",
+        "b3:event_wasi_snapshot_preview1_clock_time_get",
+        "b3:event_wasi_snapshot_preview1_fd_close",
+        "b3:event_wasi_snapshot_preview1_fd_fdstat_get",
+        "b3:event_wasi_snapshot_preview1_fd_seek",
+        "b3:event_wasi_snapshot_preview1_fd_write",
+        "b3:event_wasi_snapshot_preview1_proc_exit",
+        "b3:marker_192_0_2_44",
+        "b3:marker_192_168_0_0",
+        "b3:marker_CANARY_DUMMY",
+        "b3:marker_HASH_OK",
+        "b3:marker_INERT_PAYLOAD",
+        "b3:marker_STAGE_OK",
+        "b3:payload_count",
+        "b3:payload_max_length",
+        "b3:seq_lab_canary_read__lab_log_event",
+        "b3:seq_lab_canary_read__lab_mock_send",
+        "b3:seq_lab_mock_send__lab_log_event",
+        "b3:seq_lab_work_tick__lab_work_tick"
+      ],
+      "splitter": "GroupKFold(n_splits=5, shuffle=True, random_state=42)",
+      "grouping": "lineage_id, falling back to sample_id",
+      "fold_details": [
+        {
+          "fold": 1,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 2,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 3,
+          "test_n": 3,
+          "test_positive": 2,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 4,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 5,
+          "test_n": 3,
+          "test_positive": 3,
+          "test_negative": 0,
+          "test_lineages": 1
+        }
+      ],
+      "confusion_matrix": {
+        "tn": 2,
+        "fp": 0,
+        "fn": 2,
+        "tp": 8
+      },
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.888888888888889,
+      "false_positive_rate": 0.0,
+      "specificity": 1.0,
+      "accuracy_context": 0.8333333333333334,
+      "fold_f1": [
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "mean_fold_f1": 0.8,
+      "std_fold_f1": 0.4,
+      "fit_predict_seconds": 0.018646914999976616,
+      "predictions": [
+        {
+          "sample_id": "SYN-BEN-001",
+          "fold": 2,
+          "lineage_id": "SYN-BEN-001",
+          "true_label": "synthetic_inert_benign",
+          "true": 0,
+          "pred": 0,
+          "score": 0.39391878666563307
+        },
+        {
+          "sample_id": "SYN-CAPCOMB-001",
+          "fold": 1,
+          "lineage_id": "SYN-CAPCOMB-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.9687047273288231
+        },
+        {
+          "sample_id": "SYN-CRYPTO-001",
+          "fold": 3,
+          "lineage_id": "SYN-CRYPTO-001",
+          "true_label": "benign_sensitive_control",
+          "true": 0,
+          "pred": 0,
+          "score": 0.2738130131866585
+        },
+        {
+          "sample_id": "SYN-EXFIL-001",
+          "fold": 4,
+          "lineage_id": "SYN-EXFIL-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.7926143028839316
+        },
+        {
+          "sample_id": "SYN-FILE-001",
+          "fold": 4,
+          "lineage_id": "SYN-FILE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.8500961055224561
+        },
+        {
+          "sample_id": "SYN-MINER-001",
+          "fold": 2,
+          "lineage_id": "SYN-MINER-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.5599344615750952
+        },
+        {
+          "sample_id": "SYN-NETIOC-001",
+          "fold": 5,
+          "lineage_id": "SYN-NETIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.5755398569023866
+        },
+        {
+          "sample_id": "SYN-NETIOC-002",
+          "fold": 5,
+          "lineage_id": "SYN-NETIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.5755398569023866
+        },
+        {
+          "sample_id": "SYN-OBF-001",
+          "fold": 3,
+          "lineage_id": "SYN-STAGE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 0,
+          "score": 0.295860318895133
+        },
+        {
+          "sample_id": "SYN-OBFIOC-001",
+          "fold": 5,
+          "lineage_id": "SYN-NETIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.5755398569023866
+        },
+        {
+          "sample_id": "SYN-PRIVIOC-001",
+          "fold": 1,
+          "lineage_id": "SYN-PRIVIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.6744913600674632
+        },
+        {
+          "sample_id": "SYN-STAGE-001",
+          "fold": 3,
+          "lineage_id": "SYN-STAGE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 0,
+          "score": 0.295860318895133
+        }
+      ]
+    },
+    "E4_B4": {
+      "experiment": "E4_B4_hybrid_robustness",
+      "n": 12,
+      "positive": 10,
+      "negative": 2,
+      "feature_count": 95,
+      "feature_names": [
+        "b2:capability_abort",
+        "b2:capability_args",
+        "b2:capability_callback",
+        "b2:capability_clock",
+        "b2:capability_connect",
+        "b2:capability_crypto",
+        "b2:capability_descriptor",
+        "b2:capability_exit",
+        "b2:capability_fd",
+        "b2:capability_file",
+        "b2:capability_hash",
+        "b2:capability_lock",
+        "b2:capability_memory",
+        "b2:capability_network",
+        "b2:capability_path",
+        "b2:capability_proc",
+        "b2:capability_random",
+        "b2:capability_read",
+        "b2:capability_recv",
+        "b2:capability_send",
+        "b2:capability_socket",
+        "b2:capability_syscall",
+        "b2:capability_table",
+        "b2:capability_thread",
+        "b2:capability_time",
+        "b2:capability_worker",
+        "b2:capability_write",
+        "b2:data_count",
+        "b2:distinct_imports_called",
+        "b2:element_count",
+        "b2:export_count",
+        "b2:export_kind_func",
+        "b2:export_kind_global",
+        "b2:export_kind_memory",
+        "b2:export_kind_table",
+        "b2:function_count",
+        "b2:global_count",
+        "b2:import_count",
+        "b2:import_kind_func",
+        "b2:import_kind_global",
+        "b2:import_kind_memory",
+        "b2:import_kind_table",
+        "b2:import_module_env",
+        "b2:import_module_other",
+        "b2:import_module_wasi_snapshot_preview1",
+        "b2:import_module_wasi_unstable",
+        "b2:imported_call_count",
+        "b2:indirect_call_count",
+        "b2:internal_call_count",
+        "b2:memory_count",
+        "b2:memory_pages",
+        "b2:table_count",
+        "b3:category_clock",
+        "b3:category_compute",
+        "b3:category_descriptor_management",
+        "b3:category_descriptor_metadata",
+        "b3:category_file_probe",
+        "b3:category_hash",
+        "b3:category_log",
+        "b3:category_marker",
+        "b3:category_process_control",
+        "b3:category_process_environment",
+        "b3:category_sink_connect",
+        "b3:category_sink_send",
+        "b3:category_stdout_write",
+        "b3:category_unknown",
+        "b3:distinct_events",
+        "b3:event_count",
+        "b3:event_lab_canary_read",
+        "b3:event_lab_emit_marker",
+        "b3:event_lab_hash_step",
+        "b3:event_lab_log_event",
+        "b3:event_lab_mock_connect",
+        "b3:event_lab_mock_send",
+        "b3:event_lab_work_tick",
+        "b3:event_wasi_snapshot_preview1_args_get",
+        "b3:event_wasi_snapshot_preview1_args_sizes_get",
+        "b3:event_wasi_snapshot_preview1_clock_time_get",
+        "b3:event_wasi_snapshot_preview1_fd_close",
+        "b3:event_wasi_snapshot_preview1_fd_fdstat_get",
+        "b3:event_wasi_snapshot_preview1_fd_seek",
+        "b3:event_wasi_snapshot_preview1_fd_write",
+        "b3:event_wasi_snapshot_preview1_proc_exit",
+        "b3:marker_192_0_2_44",
+        "b3:marker_192_168_0_0",
+        "b3:marker_CANARY_DUMMY",
+        "b3:marker_HASH_OK",
+        "b3:marker_INERT_PAYLOAD",
+        "b3:marker_STAGE_OK",
+        "b3:payload_count",
+        "b3:payload_max_length",
+        "b3:seq_lab_canary_read__lab_log_event",
+        "b3:seq_lab_canary_read__lab_mock_send",
+        "b3:seq_lab_mock_send__lab_log_event",
+        "b3:seq_lab_work_tick__lab_work_tick"
+      ],
+      "splitter": "GroupKFold(n_splits=5, shuffle=True, random_state=42)",
+      "grouping": "lineage_id, falling back to sample_id",
+      "fold_details": [
+        {
+          "fold": 1,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 2,
+          "test_n": 2,
+          "test_positive": 1,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 3,
+          "test_n": 3,
+          "test_positive": 2,
+          "test_negative": 1,
+          "test_lineages": 2
+        },
+        {
+          "fold": 4,
+          "test_n": 2,
+          "test_positive": 2,
+          "test_negative": 0,
+          "test_lineages": 2
+        },
+        {
+          "fold": 5,
+          "test_n": 3,
+          "test_positive": 3,
+          "test_negative": 0,
+          "test_lineages": 1
+        }
+      ],
+      "confusion_matrix": {
+        "tn": 2,
+        "fp": 0,
+        "fn": 2,
+        "tp": 8
+      },
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.888888888888889,
+      "false_positive_rate": 0.0,
+      "specificity": 1.0,
+      "accuracy_context": 0.8333333333333334,
+      "fold_f1": [
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "mean_fold_f1": 0.8,
+      "std_fold_f1": 0.4,
+      "fit_predict_seconds": 0.016504778000012266,
+      "predictions": [
+        {
+          "sample_id": "SYN-BEN-001",
+          "fold": 2,
+          "lineage_id": "SYN-BEN-001",
+          "true_label": "synthetic_inert_benign",
+          "true": 0,
+          "pred": 0,
+          "score": 0.3999107079502704
+        },
+        {
+          "sample_id": "SYN-CAPCOMB-001",
+          "fold": 1,
+          "lineage_id": "SYN-CAPCOMB-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.992209350568176
+        },
+        {
+          "sample_id": "SYN-CRYPTO-001",
+          "fold": 3,
+          "lineage_id": "SYN-CRYPTO-001",
+          "true_label": "benign_sensitive_control",
+          "true": 0,
+          "pred": 0,
+          "score": 0.272531570354968
+        },
+        {
+          "sample_id": "SYN-EXFIL-001",
+          "fold": 4,
+          "lineage_id": "SYN-EXFIL-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.7857876656647961
+        },
+        {
+          "sample_id": "SYN-FILE-001",
+          "fold": 4,
+          "lineage_id": "SYN-FILE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.8480222358321082
+        },
+        {
+          "sample_id": "SYN-MINER-001",
+          "fold": 2,
+          "lineage_id": "SYN-MINER-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.5567867826279944
+        },
+        {
+          "sample_id": "SYN-NETIOC-001",
+          "fold": 5,
+          "lineage_id": "SYN-NETIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.6723761085216904
+        },
+        {
+          "sample_id": "SYN-NETIOC-002",
+          "fold": 5,
+          "lineage_id": "SYN-NETIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.7933880479467562
+        },
+        {
+          "sample_id": "SYN-OBF-001",
+          "fold": 3,
+          "lineage_id": "SYN-STAGE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 0,
+          "score": 0.3905390128146844
+        },
+        {
+          "sample_id": "SYN-OBFIOC-001",
+          "fold": 5,
+          "lineage_id": "SYN-NETIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.6932859629673496
+        },
+        {
+          "sample_id": "SYN-PRIVIOC-001",
+          "fold": 1,
+          "lineage_id": "SYN-PRIVIOC-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 1,
+          "score": 0.7052104919452469
+        },
+        {
+          "sample_id": "SYN-STAGE-001",
+          "fold": 3,
+          "lineage_id": "SYN-STAGE-001",
+          "true_label": "synthetic_inert_suspicious",
+          "true": 1,
+          "pred": 0,
+          "score": 0.2855806669119274
+        }
+      ]
+    }
+  },
+  "E2_false_positive_stress": {
+    "n": 6,
+    "threshold": 0.5,
+    "alerts": 2,
+    "false_positive_rate": 0.3333333333333333,
+    "note": "All E2 samples are negatives. This is a false-positive stress check, not a detection metric.",
+    "samples": [
+      {
+        "sample_id": "BEN-ONIG-001",
+        "label": "benign_real",
+        "score_source": "E1_B2 out-of-fold score",
+        "score": 1.7272260380240563e-15,
+        "alert": false
+      },
+      {
+        "sample_id": "BEN-TSPY-001",
+        "label": "benign_real",
+        "score_source": "E1_B2 out-of-fold score",
+        "score": 0.7689729537061487,
+        "alert": true
+      },
+      {
+        "sample_id": "BEN-WABT-001",
+        "label": "benign_real",
+        "score_source": "E1_B2 out-of-fold score",
+        "score": 0.0034686839806888858,
+        "alert": false
+      },
+      {
+        "sample_id": "BEN-WTS-001",
+        "label": "benign_real",
+        "score_source": "E1_B2 out-of-fold score",
+        "score": 0.9550701981325419,
+        "alert": true
+      },
+      {
+        "sample_id": "SYN-BEN-001",
+        "label": "synthetic_inert_benign",
+        "score_source": "E1-trained B2 model score",
+        "score": 0.013018992340666549,
+        "alert": false
+      },
+      {
+        "sample_id": "SYN-CRYPTO-001",
+        "label": "benign_sensitive_control",
+        "score_source": "E1-trained B2 model score",
+        "score": 0.00849130554466062,
+        "alert": false
+      }
+    ]
+  },
+  "harness_validation": {
+    "n": 12,
+    "passed": 12,
+    "event_coverage": 1.0,
+    "note": "Lab traces are regenerated by lab/run_all.sh and are ignored by git.",
+    "samples": [
+      {
+        "sample_id": "SYN-BEN-001",
+        "expected_events": 0,
+        "observed_events": 0,
+        "sequence_match": true,
+        "wrapper_validation_passed": true,
+        "b3_available": true
+      },
+      {
+        "sample_id": "SYN-CAPCOMB-001",
+        "expected_events": 3,
+        "observed_events": 3,
+        "sequence_match": true,
+        "wrapper_validation_passed": true,
+        "b3_available": true
+      },
+      {
+        "sample_id": "SYN-CRYPTO-001",
+        "expected_events": 1,
+        "observed_events": 1,
+        "sequence_match": true,
+        "wrapper_validation_passed": true,
+        "b3_available": true
+      },
+      {
+        "sample_id": "SYN-EXFIL-001",
+        "expected_events": 2,
+        "observed_events": 2,
+        "sequence_match": true,
+        "wrapper_validation_passed": true,
+        "b3_available": true
+      },
+      {
+        "sample_id": "SYN-FILE-001",
+        "expected_events": 2,
+        "observed_events": 2,
+        "sequence_match": true,
+        "wrapper_validation_passed": true,
+        "b3_available": true
+      },
+      {
+        "sample_id": "SYN-MINER-001",
+        "expected_events": 10,
+        "observed_events": 10,
+        "sequence_match": true,
+        "wrapper_validation_passed": true,
+        "b3_available": true
+      },
+      {
+        "sample_id": "SYN-NETIOC-001",
+        "expected_events": 1,
+        "observed_events": 1,
+        "sequence_match": true,
+        "wrapper_validation_passed": true,
+        "b3_available": true
+      },
+      {
+        "sample_id": "SYN-NETIOC-002",
+        "expected_events": 1,
+        "observed_events": 1,
+        "sequence_match": true,
+        "wrapper_validation_passed": true,
+        "b3_available": true
+      },
+      {
+        "sample_id": "SYN-OBF-001",
+        "expected_events": 1,
+        "observed_events": 1,
+        "sequence_match": true,
+        "wrapper_validation_passed": true,
+        "b3_available": true
+      },
+      {
+        "sample_id": "SYN-OBFIOC-001",
+        "expected_events": 1,
+        "observed_events": 1,
+        "sequence_match": true,
+        "wrapper_validation_passed": true,
+        "b3_available": true
+      },
+      {
+        "sample_id": "SYN-PRIVIOC-001",
+        "expected_events": 1,
+        "observed_events": 1,
+        "sequence_match": true,
+        "wrapper_validation_passed": true,
+        "b3_available": true
+      },
+      {
+        "sample_id": "SYN-STAGE-001",
+        "expected_events": 1,
+        "observed_events": 1,
+        "sequence_match": true,
+        "wrapper_validation_passed": true,
+        "b3_available": true
+      }
+    ]
+  },
+  "coverage": {
+    "static": {
+      "submitted": 22,
+      "validated_and_extracted": 22,
+      "note": "All hash checks match the manifest and all modules passed wasm-tools validate in the earlier extraction step."
+    },
+    "dynamic": {
+      "traces_available": 13,
+      "static_only": 9,
+      "real_suspicious_traces": 0
+    },
+    "timing_summary": {
+      "static_median": 0.0360085750000394,
+      "static_min": 0.005979502000059256,
+      "static_max": 0.3668936420000364,
+      "total_median": 0.03647725500007937,
+      "total_min": 0.006902980000063508,
+      "total_max": 0.3668936420000364
+    }
+  },
+  "excluded": {
+    "E1_B3": "Not computed because no real suspicious sample has a dynamic trace.",
+    "E1_B4": "Not computed because no real suspicious sample has a dynamic trace.",
+    "BEN-WABT-001": "Has a WASI trace, but no paired real suspicious trace exists. It remains in E1 B0/B1/B2 and E2.",
+    "BEN-WTS-001": "Static-only; no dynamic trace and no Emscripten host wrapper.",
+    "BEN-ONIG-001": "Static-only; no dynamic trace and no Emscripten host wrapper.",
+    "BEN-TSPY-001": "Static-only; no dynamic trace and no tree-sitter host wrapper.",
+    "MAL-SWAMPED-*": "Static-only; no mocked Emscripten host wrapper. Included in E1 B0/B1/B2 only."
+  }
+}

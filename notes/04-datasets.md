@@ -292,6 +292,8 @@ This table is an acquisition plan, not a claim that samples are already present.
 
 As of 2026-12-19, six real suspicious rows have been added to `datasets/manifest.csv` from a pinned SWAMPED commit: `MAL-SWAMPED-CJ-001` to `MAL-SWAMPED-CJ-003` and `MAL-SWAMPED-GM-001` to `MAL-SWAMPED-GM-003`. They are original binaries, not perturbed variants, and are static-only pending a mocked Emscripten host. Their provenance is documented in `datasets/suspicious_real/README.md`.
 
+The frozen 22-row manifest was used for the baseline run reported in `eval/RESULTS.md`. It remains below the minimum target in Section 8, so all results are descriptive feasibility evidence. The real subset supplies ten static-only rows for E1 B0, B1, and B2. The inert lab and control rows supply harness validation and robustness evidence. E1 B3 and B4 are not computed because no real suspicious row has a dynamic trace.
+
 ## 8. Minimum Viable Dataset Size
 
 ### 8.1 Minimum for a First Experiment

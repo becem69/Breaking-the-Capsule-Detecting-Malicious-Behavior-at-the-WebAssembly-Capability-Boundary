@@ -68,6 +68,14 @@ Switch to the Mach-O triage backup if any of these occur:
 3. Compute the baseline comparison defined in `notes/05-evaluation.md` and report results separately for real and synthetic sets.
 4. Write the final feasibility/report section with limits and the final evidence-backed recommendation.
 
+## Evaluation addendum (2026-12-20)
+
+The frozen baseline run completed on the 22-row manifest. It supports the conditional GO at feasibility level but does not upgrade the decision to full GO. All computed sets use lineage-aware `GroupKFold(n_splits=5, shuffle=True, random_state=42)`. E1 covers the ten real samples with static B0, B1, and B2 features. B1 F1 is 1.000 and B2 F1 is 0.857 with false positive rate 0.500. B2 is below B0 and B1, so the real-sample run does not show an advantage for static capability features over the simpler baselines. This is a descriptive negative finding on a small, static-only, cryptojacking-skewed subset.
+
+E3 and E4 produce F1 values from 0.889 to 0.923 on inert synthetic modules, with no hybrid gain over single-view features. These are harness-validation results and are not real malware evidence. The 12/12 expected trace match confirms that the mocked boundary harness observes the designed events. No real suspicious sample has a dynamic trace, so E1 B3 and B4 remain uncomputed.
+
+The GO stays conditional on safe dynamic coverage for the real suspicious subset or an explicit static-only scope. The no-go triggers are unchanged. The next technical gate is a mocked Emscripten host that can supply `env` callbacks without real host effects. Metrics, fold details, predictions, and limits are in `eval/RESULTS.md` and `eval/baseline_results.json`.
+
 ## References
 
 [1] Harnes, H., and Morrison, D. "SoK: Analysis Techniques for WebAssembly." Future Internet, 2024. https://doi.org/10.3390/fi16030084

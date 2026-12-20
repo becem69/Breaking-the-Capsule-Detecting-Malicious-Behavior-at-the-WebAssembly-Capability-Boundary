@@ -6,13 +6,13 @@ Breaking the Capsule: Detecting Malicious Behavior at the WebAssembly Capability
 
 ## Abstract
 
-This part fixes the evaluation criteria before any experiment is run. The evaluation is a feasibility study, not a claim about general malware detection performance. It separates real-world evidence from controlled synthetic evidence, applies lineage-aware splits, and measures both detection quality and analysis coverage. Byte and structure baselines are compared with static capability features, dynamic boundary features, and their combination. Metrics include precision, recall, F1-score, false-positive rate, confusion matrices, analysis time, and coverage of expected boundary events. Success requires a reproducible pipeline, a documented dataset, measurable out-of-sample results or a clear negative finding, and an honest statement of limits. No performance values are reported here.
+This part fixes the evaluation criteria before any experiment is run. The evaluation is a feasibility study, not a claim about general malware detection performance. It separates real-world evidence from controlled synthetic evidence, applies lineage-aware splits, and measures both detection quality and analysis coverage. Byte and structure baselines are compared with static capability features, dynamic boundary features, and their combination. Metrics include precision, recall, F1-score, false-positive rate, confusion matrices, analysis time, and coverage of expected boundary events. Success requires a reproducible pipeline, a documented dataset, measurable out-of-sample results or a clear negative finding, and an honest statement of limits. No performance values were available when this protocol was fixed; the executed results are recorded in the addendum and in `eval/RESULTS.md`.
 
 ## 1. Purpose and Status
 
 The purpose of this part is to fix the evaluation protocol in advance. This prevents the final numbers from being selected after seeing the results and keeps the practical work within the stated safety boundary. Fixing the protocol first also makes a negative result informative rather than merely disappointing.
 
-This part does not report experimental results. Any metric value, threshold, or performance claim will be added only after the pipeline has been run on the frozen dataset. The evaluation answers three questions:
+The protocol was fixed before the run. Section 12 records the results produced after the feature schema, model, and threshold were frozen. The evaluation answers three questions:
 
 1. Do capability-boundary features add detection signal beyond byte or structure features and simple API rules?
 2. What is the false positive cost on benign modules that legitimately use sensitive capabilities?
@@ -228,3 +228,27 @@ The output of this part is a fixed evaluation protocol that can be implemented d
 - reporting checklist.
 
 This protocol prepares the practical run without claiming any result before that run is performed.
+
+## 12. Frozen Run Addendum
+
+On 2026-12-20, the protocol was executed on the frozen 22-row manifest with `eval/extract_features.py` and `eval/run_baselines.py`. Feature names, model settings, threshold, and fold count were fixed before results were generated. No hyperparameter search was performed.
+
+The split rule was finalized as `GroupKFold(n_splits=5, shuffle=True, random_state=42)` for every set, grouped by `lineage_id` with `sample_id` fallback. E1 uses grouped k-fold because its negative class has four samples, which is below the five-fold count. This applies the small-class rule in Section 3. Fold class counts are retained in `eval/baseline_results.json`. No scikit-learn small-class warning remains.
+
+| Set | Configuration | F1 | False positive rate | Note |
+|---|---|---:|---:|---|
+| E1 | B0 signature and API list | 0.909 | 0.000 | 5 TP, 1 FN, 4 TN |
+| E1 | B1 static byte and structure | 1.000 | 0.000 | 6 TP, 4 TN, descriptive only |
+| E1 | B2 static capability | 0.857 | 0.500 | 6 TP, 2 FP, 2 TN |
+| E2 | B2 false positive stress | not applicable | 0.333 | 2 alerts on 6 negative samples |
+| E3 | B2, B3, B4 | 0.923 each | 0.000 | 6 TP, 1 FN, 2 TN, inert lab only |
+| E4 | B2 | 0.900 | 0.500 | 9 TP, 1 FP, 1 FN, 1 TN |
+| E4 | B3, B4 | 0.889 each | 0.000 | 8 TP, 2 FN, 2 TN, inert lab only |
+
+Coverage was 22/22 static hash matches and validation passes. Thirteen dynamic traces were available, all from the inert lab and the WASI benign spike. No real suspicious sample has a dynamic trace, so E1 B3 and E1 B4 were not computed. The harness matched 12/12 expected synthetic traces.
+
+The real-sample comparison does not show an advantage for static capability features over the simpler baselines in this run. E1 B2 is 0.143 F1 below B1 and 0.052 below B0. This is a clear negative finding under the current ten-sample, static-only, cryptojacking-skewed subset. It is not evidence that capability-boundary features cannot work in a larger or dynamically traced corpus. E1 B1 perfect separation on ten samples and six suspicious lineages is descriptive and should not be generalized.
+
+The hybrid configuration also shows no gain in the controlled sets. E3 B4 equals B2 and B3. E4 B4 is 0.011 below B2 and equal to B3. These results validate the harness but do not answer whether hybrid analysis improves detection on real suspicious modules. The improvement question remains open until a safe mocked host can produce comparable dynamic traces for real samples.
+
+Timing values are non-deterministic and are kept in `eval/timing.json` outside the frozen feature file. Confusion matrices, fold counts, per-sample predictions, and machine-readable metrics are in `eval/baseline_results.json`. The human-readable report is `eval/RESULTS.md`.

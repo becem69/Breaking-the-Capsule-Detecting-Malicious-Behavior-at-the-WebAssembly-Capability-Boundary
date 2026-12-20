@@ -44,4 +44,4 @@ This document defines candidate real suspicious/malicious WASM sources for the v
 
 ## Candidate manifest rows
 
-`datasets/manifest.csv` includes metadata-only candidate rows (`analysis_status=pending`, `sha256` empty, `host_wrapper_available=no`) for the two defensible malicious/suspicious pools above. They are placeholders for selection, not collected samples.
+`datasets/candidates.csv` records the metadata-only candidate pools (`analysis_status=pending`, `sha256` empty, `host_wrapper_available=no`) for the two defensible malicious/suspicious pools above. They are placeholders for selection, not collected samples. The six selected SWAMPED originals are documented in `datasets/suspicious_real/README.md` and are present in `datasets/manifest.csv`; the rest of the pools remain candidates only.
