@@ -1,6 +1,6 @@
-# WASM Malware Research: Action Plan
+# WASM Malware Research: Instructions
 
-This folder tracks the first research-paper direction discussed with Dr. Haifa Ben Saber.
+Use this folder to follow the capability-boundary research plan, inspect the frozen evaluation artifacts, and reproduce the results.
 
 ## Chosen direction
 
@@ -12,15 +12,7 @@ This folder tracks the first research-paper direction discussed with Dr. Haifa B
 1. Triage analysis of macOS Mach-O malware, which is the most feasible for a first paper.
 2. Configuration extraction from PE loaders, which is relevant but technically heavier because it requires emulation, memory analysis, and identification of crypto routines.
 
-## Dr. Haifa's feedback (summary)
-
-- The three proposals are interesting, but they differ in feasibility and technical complexity.
-- Mach-O malware triage is the most feasible starting point because the problem is well bounded and can be evaluated with an automated analysis pipeline.
-- PE loader configuration extraction is relevant, but it requires emulation, memory analysis, and crypto routine identification.
-- WASM malware analysis is interesting and potentially original, but it needs a clearer problem statement and a feasibility check. The main open questions are tool availability, usable datasets, scientific references, and the practicality of analyzing obfuscation, encryption, and host interactions.
-- WASM is the direction I find most motivating, so I will deepen it around a clear research question and a realistic evaluation plan.
-
-## Working problem statement (to refine)
+## Working problem statement
 
 > **How can malicious behaviors encapsulated inside WebAssembly modules be detected by analyzing the module's capability boundary (imports, exports, memory access, host functions, and WASI calls), despite the opacity introduced by WASM encapsulation?**
 
@@ -173,7 +165,7 @@ Build a tool matrix: `tool | purpose | works on WASM? | maturity | limitation | 
   - honest limits section
 - [x] Run the frozen baseline comparison on the 22-row dataset with lineage-aware folds. Results are in `eval/RESULTS.md`.
 
-## Proposed short note to send back to Dr. Haifa
+## Feasibility note structure
 
 Create `notes/feasibility-note.md` (1-2 pages max) with this structure:
 
@@ -207,11 +199,11 @@ Create `notes/feasibility-note.md` (1-2 pages max) with this structure:
 - [x] Create `research/notes/` and the 5 note files listed above.
 - [x] Read 5-10 core papers/resources on WASM malware/security and summarize gaps. The core sources and gap statement are in `notes/01-problem-and-literature.md`; the decision summary is in `notes/06-go-no-go.md`.
 - [x] Run a tooling spike: pick one benign WASM and one test WASM, extract imports/exports/memory and log host/WASI calls. The benign sample is `BEN-WABT-001`, a pinned WABT 1.0.42 Dhrystone WASI binary; the test samples are the 12 inert lab modules. See `spike/real-benign/`.
-- [x] Draft the 1-page feasibility note for Dr. Haifa.
+- [x] Draft the 1-page feasibility note (`notes/feasibility-note.md`).
 - [x] Decide go/no-go: continue with WASM, or fallback to Mach-O triage. Decision: conditional GO for a scoped WASI-first feasibility study; see `notes/06-go-no-go.md` for evidence, required conditions, and no-go triggers.
 - [x] Draft the feasibility paper from the frozen evidence. See `paper/draft.md`.
-- [x] Expand the paper draft with a reproducibility appendix covering inert sample source, build commands, reverse-engineering commands, mocked hosts, and sandbox startup. See `paper/draft.md`, Appendix A.
-- [x] Restructure the draft as a full manuscript with C-C-C abstract, IMRaD sections, ethics, availability, and the reproducibility appendix. See `paper/draft.md`.
+- [x] Expand the paper draft with a reproducibility appendix covering inert sample source, build commands, reverse-engineering commands, mocked hosts, and sandbox startup. The WAT listings and per-sample commands live in `lab/` and `spike/`; `paper/main.tex` links to them, and `paper/draft.md`, Appendix A keeps the full walkthrough.
+- [x] Restructure the draft as a full manuscript with C-C-C abstract, IMRaD sections, ethics, availability, and the reproducibility appendix. See `paper/main.tex` and the compiled `paper/Breaking-the-Capsule-Detecting-Malicious-Behavior-at-the-WebAssembly-Capability-Boundary.pdf` (author affiliation, email, PDF metadata, figures, and fitted tables).
 
 ## Practical lab exercises (inert synthetic)
 
